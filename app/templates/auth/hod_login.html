@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="auth-bg">
+    <div class="gradient-layer"></div>
+</div>
+
+<div class="auth-container">
+
+    <div class="auth-card hod-theme">
+
+        <!-- LEFT VISUAL PANEL -->
+        <div class="auth-visual hod-visual" style="position: relative; overflow: hidden;">
+            
+            <!-- Premium HOD Red Aura -->
+            <div style="position: absolute; top: -30%; left: -20%; width: 450px; height: 450px; background: radial-gradient(circle, rgba(239,68,68,0.15), transparent 70%); filter: blur(40px); pointer-events: none;"></div>
+
+            <div style="position: relative; z-index: 2;">
+                <span class="visual-badge hod-badge" style="background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.4); color: #ef4444;">
+                    <span style="display:inline-block; width:6px; height:6px; background:#ef4444; border-radius:50%; margin-right:8px; box-shadow: 0 0 10px #ef4444;"></span>
+                    HOD TERMINAL
+                </span>
+
+                <h2 style="font-size: 2.8rem; margin-top: 20px;">
+                    Department <span style="background: linear-gradient(135deg, #ef4444, #fca5a5); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">Command</span>
+                </h2>
+
+                <p style="font-size: 1.05rem; line-height: 1.6; opacity: 0.9;">
+                    Authorized personnel only. Use your secure department access code to unlock administrative tools and approve operations.
+                </p>
+
+                <div class="security-indicator" style="display: flex; align-items: center; gap: 12px; margin-bottom: 40px; background: rgba(0,0,0,0.2); padding: 12px 18px; border-radius: 12px; border: 1px solid rgba(239,68,68,0.2); width: fit-content;">
+                    <div style="width: 10px; height: 10px; background: #ef4444; border-radius: 50%; box-shadow: 0 0 15px #ef4444; animation: pulse 1.5s infinite;"></div>
+                    <span style="font-size: 0.9rem; font-weight: 600; color: #fca5a5; letter-spacing: 0.5px;">SECURE ENCRYPTION ACTIVE</span>
+                </div>
+
+                <div class="visual-footer" style="padding-top: 15px; border-top: 1px solid rgba(239,68,68,0.2);">
+                    NETWORK: INTERNAL • ACCESS: RESTRICTED
+                </div>
+            </div>
+        </div>
+
+
+        <!-- RIGHT FORM PANEL -->
+        <div class="auth-form">
+
+            <div class="top-bar">
+                <a href="{{ url_for('auth.hod_gateway') }}" class="back-link">
+                    <i class="ph-bold ph-arrow-left"></i> Gateway
+                </a>
+
+                <span class="system-status hod-status">
+                    AUTH REQUIRED
+                </span>
+            </div>
+
+            <div class="form-header">
+                <h3>Unlock Dashboard</h3>
+                <p>Verify departmental master key</p>
+            </div>
+
+            <!-- FLASH MESSAGES -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-wrapper">
+                        {% for category, message in messages %}
+                            <div class="flash-message {{ category }}">
+                                <i class="ph-bold ph-warning-octagon"></i> {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST"
+                  action="{{ url_for('auth.hod_login') }}">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="floating-group">
+                    <input type="password"
+                           name="access_code"
+                           class="floating-input"
+                           placeholder=" "
+                           required
+                           autocomplete="off">
+                    <label class="floating-label" style="display: flex; align-items: center; gap: 8px;">
+                        <i class="ph-duotone ph-key"></i> Enter Master Access Code
+                    </label>
+                    <div class="focus-line hod-focus"></div>
+                </div>
+
+                <div class="security-note">
+                    <strong>Security Alert:</strong>
+                    Codes are case-sensitive and department-specific.
+                </div>
+
+                <button type="submit"
+                        class="primary-btn hod-btn">
+                    Access Dashboard
+                    <i class="ph-bold ph-shield-check"></i>
+                </button>
+
+            </form>
+
+            <div class="form-footer" style="padding-top: 20px; text-align: center;">
+                <p>
+                    Lost your master code?
+                    <a href="{{ url_for('auth.hod_onboarding') }}"
+                       class="highlight-link hod-link" style="color: #ef4444; border-bottom: 1px dashed #ef4444;">
+                        Re-initialize Setup
+                    </a>
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

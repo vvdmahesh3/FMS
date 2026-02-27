@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-wrapper hod-theme">
+
+    <!-- HEADER -->
+    <header class="dashboard-header">
+        <h2>HOD Dashboard</h2>
+        <p class="subtitle">Department overview & control</p>
+    </header>
+
+    <!-- OVERVIEW -->
+    <section class="dashboard-card">
+        <h3>Department Summary</h3>
+        <ul>
+            <li><strong>Status:</strong> Active</li>
+            <li><strong>Access Level:</strong> Department Head</li>
+        </ul>
+    </section>
+
+    <!-- CONTROL GRID -->
+    <section class="dashboard-grid">
+
+        <div class="feature-card disabled">
+            <h4>Faculty Approvals</h4>
+            <p>Approve new faculty registrations</p>
+        </div>
+
+        <div class="feature-card disabled">
+            <h4>All Sections</h4>
+            <p>View section-wise data</p>
+        </div>
+
+        <div class="feature-card disabled">
+            <h4>Reports</h4>
+            <p>Generate department reports</p>
+        </div>
+
+        <div class="feature-card disabled">
+            <h4>Notifications</h4>
+            <p>Broadcast announcements</p>
+        </div>
+
+    </section>
+
+    <footer class="dashboard-footer">
+        <small>HOD-level access • Full department visibility</small>
+    </footer>
+
+</div>
+{% endblock %}

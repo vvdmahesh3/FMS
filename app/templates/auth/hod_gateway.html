@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="gateway-bg">
+    <div class="gradient-layer"></div>
+</div>
+
+<div class="gateway-container">
+
+    <div class="gateway-card-main hod-theme" style="position: relative; overflow: hidden;">
+        
+        <!-- Deep Red Ambient Glow for Single Card -->
+        <div style="position: absolute; top: -50%; left: 50%; width: 500px; height: 500px; transform: translateX(-50%); background: radial-gradient(circle, rgba(239,68,68,0.1) 0%, transparent 65%); filter: blur(50px); pointer-events: none; z-index: 0;"></div>
+
+        <div class="gateway-header" style="position: relative; z-index: 2;">
+
+            <a href="{{ url_for('auth.role_select') }}" class="back-link">
+                <i class="ph-bold ph-arrow-left"></i> Role Selection
+            </a>
+
+            <span class="system-badge hod-badge" style="background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.4); color: #ef4444;">
+                <span style="display:inline-block; width:6px; height:6px; background:#ef4444; border-radius:50%; margin-right:8px; box-shadow: 0 0 10px #ef4444;"></span>
+                ADMINISTRATION LEVEL • 03
+            </span>
+
+            <h2 class="gateway-title" style="font-size: 3.2rem;">
+                Department <span style="background: linear-gradient(135deg, #ef4444, #fca5a5); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">Controller</span>
+            </h2>
+
+            <p class="gateway-subtitle">
+                Access your department's top-level overview or initialize a new root profile
+            </p>
+
+        </div>
+
+        <div class="gateway-grid" style="position: relative; z-index: 2;">
+
+            <!-- LOGIN CARD -->
+            <a href="{{ url_for('auth.hod_login') }}" class="gateway-option hod-gateway-option" style="border: 1px solid rgba(255,255,255,0.08);">
+
+                <div class="hod-option-icon">
+                    <i class="ph-duotone ph-shield-check"></i>
+                </div>
+
+                <div class="option-content">
+                    <h3 style="font-weight: 800; font-size: 1.3rem;">Member Login</h3>
+                    <p style="opacity: 0.65;">Authenticate securely using your Master Access Code</p>
+                </div>
+
+                <div class="hod-option-arrow">
+                    <i class="ph-bold ph-arrow-right"></i>
+                </div>
+
+                <div class="hod-hover-glow"></div>
+            </a>
+
+            <!-- REGISTER CARD -->
+            <a href="{{ url_for('auth.hod_onboarding') }}" class="gateway-option hod-gateway-option" style="border: 1px dashed rgba(255,255,255,0.2);">
+
+                <div class="hod-option-icon" style="background: rgba(239,68,68,0.05);">
+                    <i class="ph-duotone ph-buildings"></i>
+                </div>
+
+                <div class="option-content">
+                    <h3 style="font-weight: 800; font-size: 1.3rem;">Initialize Department</h3>
+                    <p style="opacity: 0.65;">First-time department configuration and key generation</p>
+                </div>
+
+                <div class="hod-option-arrow">
+                    <i class="ph-bold ph-arrow-right"></i>
+                </div>
+
+                <div class="hod-hover-glow"></div>
+            </a>
+
+        </div>
+
+        <div class="gateway-footer" style="margin-top: 50px; font-size: 0.8rem; color: rgba(255,255,255,0.45); position: relative; z-index: 2;">
+            FMS v2.0 • Executive Authority Layer
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

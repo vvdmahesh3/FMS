@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="auth-bg">
+    <div class="gradient-layer"></div>
+</div>
+
+<div class="auth-container">
+    <div class="auth-card student-theme" style="max-width: 800px; grid-template-columns: 1fr;">
+
+        <div class="auth-form" style="padding: 50px;">
+            <div class="top-bar">
+                <a href="{{ url_for('student_auth.student_login') }}" class="back-link">
+                    ← Back to Login
+                </a>
+                <span class="system-status">Registration Active</span>
+            </div>
+
+            <div class="form-header text-center" style="text-align: center; margin-bottom: 25px;">
+                <h3>Manual Registration</h3>
+                <p>Register yourself to your academic department.</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Registration Form -->
+            <form method="POST" action="{{ url_for('student_auth.student_register') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+
+                    <!-- Full Name -->
+                    <div class="floating-group">
+                        <input type="text" name="full_name" class="floating-input" placeholder=" " required>
+                        <label class="floating-label">Full Name</label>
+                        <div class="focus-line"></div>
+                    </div>
+
+                    <!-- PIN -->
+                    <div class="floating-group">
+                        <input type="text" name="pin" class="floating-input" placeholder=" " required>
+                        <label class="floating-label">Roll Number / PIN</label>
+                        <div class="focus-line"></div>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="floating-group full-span" style="grid-column: span 2;">
+                        <input type="password" name="password" class="floating-input" placeholder=" " required>
+                        <label class="floating-label">Create Password</label>
+                        <div class="focus-line"></div>
+                    </div>
+
+                    <!-- Branch -->
+                    <div class="floating-group">
+                        <input type="text" name="branch" class="floating-input" placeholder=" " required>
+                        <label class="floating-label">Branch (e.g. CSE)</label>
+                        <div class="focus-line"></div>
+                    </div>
+
+                    <!-- Present Year -->
+                    <div class="floating-group">
+                        <input type="number" name="year" class="floating-input" placeholder=" " required>
+                        <label class="floating-label">Present Year (e.g. 2)</label>
+                        <div class="focus-line"></div>
+                    </div>
+
+                    <!-- Section -->
+                    <div class="floating-group">
+                        <input type="text" name="section" class="floating-input" placeholder=" " required>
+                        <label class="floating-label">Section (e.g. A)</label>
+                        <div class="focus-line"></div>
+                    </div>
+
+                    <!-- Teacher / HOD Mapping -->
+                    <div class="floating-group">
+                        <input type="text" name="teacher_name" class="floating-input" placeholder=" " required>
+                        <label class="floating-label">Class Teacher Name</label>
+                        <div class="focus-line"></div>
+                    </div>
+
+                    <!-- Gmail (Optional) -->
+                    <div class="floating-group full-span" style="grid-column: span 2;">
+                        <input type="email" name="email" class="floating-input" placeholder=" ">
+                        <label class="floating-label">Gmail ID (Optional)</label>
+                        <div class="focus-line"></div>
+                    </div>
+
+                </div>
+
+                <div class="form-actions" style="margin-top: 25px; text-align: center;">
+                    <button type="submit" class="primary-btn student-btn" style="max-width: 300px; margin: 0 auto; display: block;">
+                        SUBMIT REGISTRATION
+                    </button>
+                </div>
+            </form>
+            
+            <div class="form-footer" style="text-align: center; margin-top: 30px; font-size: 0.85rem; color: #94a3b8;">
+                Note: Upon submission, your record will require Faculty authentication and approval.
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

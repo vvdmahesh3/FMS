@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="role-bg">
+    <div class="gradient-layer"></div>
+</div>
+<div class="entry-container">
+    <div class="role-main-card">
+        <!-- HEADER -->
+        <div class="role-header">
+            <div class="system-badge">
+                ACADEMIC CORE SYSTEM
+            </div>
+            <h1 class="system-title">
+                Faculty <span>Management</span> System
+            </h1>
+            <p class="system-subtitle">
+                Secure • Structured • Centralized Academic Platform
+            </p>
+            <div class="role-instruction">
+                Select your role to continue
+            </div>
+        </div>
+
+        <!-- ROLE GRID -->
+        <div class="role-grid">
+
+            <!-- STUDENT -->
+            <a href="{{ url_for('auth.student_entry') }}" class="role-card-item student">
+                <div class="card-glow"></div>
+                <div class="icon-wrapper">
+                    <i class="ph-duotone ph-student"></i>
+                </div>
+                <div class="role-info">
+                    <h3>Student Portal</h3>
+                    <p>Nii Jathakam Entho Telusukovachhu!</p>
+                </div>
+            </a>
+
+            <!-- FACULTY -->
+            <a href="{{ url_for('auth.faculty_entry') }}" class="role-card-item faculty">
+                <div class="card-glow"></div>
+                <div class="icon-wrapper">
+                    <i class="ph-duotone ph-chalkboard-teacher"></i>
+                </div>
+                <div class="role-info">
+                    <h3>Faculty Dashboard</h3>
+                    <p>Manage classes, records & analytics</p>
+                </div>
+            </a>
+
+            <!-- HOD -->
+            <a href="{{ url_for('auth.hod_gateway') }}" class="role-card-item hod">
+                <div class="card-glow"></div>
+                <div class="icon-wrapper">
+                    <i class="ph-duotone ph-bank"></i>
+                </div>
+                <div class="role-info">
+                    <h3>HOD / Admin</h3>
+                    <p>Department-level monitoring & control</p>
+                </div>
+            </a>
+        </div>
+        <div class="system-footer">
+            FMS v2.0 • Academic Core
+        </div>
+    </div>
+</div>
+
+{% endblock %}

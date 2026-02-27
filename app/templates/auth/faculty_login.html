@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="auth-bg">
+    <div class="gradient-layer"></div>
+</div>
+
+<div class="auth-container">
+
+    <div class="auth-card faculty-theme">
+
+        <!-- LEFT VISUAL PANEL -->
+        <div class="auth-visual faculty-visual" style="position: relative; overflow: hidden;">
+            <!-- Premium Background Aura -->
+            <div style="position: absolute; top: -30%; left: -20%; width: 400px; height: 400px; background: radial-gradient(circle, rgba(255,255,255,0.1), transparent 70%); filter: blur(40px); pointer-events: none;"></div>
+            
+            <div style="position: relative; z-index: 2;">
+                <span class="visual-badge faculty-badge" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.3); color: white;">
+                    <span style="display:inline-block; width:6px; height:6px; background:#10b981; border-radius:50%; margin-right:8px; box-shadow: 0 0 10px #10b981;"></span>
+                    FACULTY ACCESS NODE
+                </span>
+
+                <h2 style="font-size: 2.8rem; margin-top: 20px;">
+                    Classroom <span style="background: linear-gradient(135deg, #10b981, #fff); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">Controller</span>
+                </h2>
+
+                <p style="font-size: 1.05rem; line-height: 1.6; opacity: 0.9;">
+                    Manage student records, synchronize section data, and monitor academic workflows through secure layer access.
+                </p>
+
+                <div class="mini-stat-grid">
+                    <div class="stat-box">
+                        <span style="display: flex; align-items: center; gap: 8px;"><i class="ph-duotone ph-plugs"></i> LIVE</span>
+                        <small>System Sync</small>
+                    </div>
+                    <div class="stat-box">
+                        <span style="display: flex; align-items: center; gap: 8px;"><i class="ph-duotone ph-pulse"></i> ACTIVE</span>
+                        <small>Data Stream</small>
+                    </div>
+                </div>
+
+                <div class="visual-footer" style="padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.1);">
+                    SECURE_FACULTY_CHANNEL • FMS v2.0
+                </div>
+            </div>
+        </div>
+
+
+        <!-- RIGHT FORM PANEL -->
+        <div class="auth-form" style="position: relative;">
+
+            <div class="top-bar">
+                <a href="{{ url_for('faculty_auth.faculty_gateway') }}" class="back-link" style="transition: 0.3s;">
+                    <i class="ph-bold ph-arrow-left"></i> Gateway
+                </a>
+
+                <span class="system-status faculty-status" style="display: flex; align-items: center; gap: 6px;">
+                    <i class="ph-bold ph-shield-check"></i> VERIFIED CHANNEL
+                </span>
+            </div>
+
+
+            <div class="form-header">
+                <h3 style="font-size: 1.8rem;">Faculty Login</h3>
+                <p>Authenticate using your system-generated ID</p>
+            </div>
+
+
+            <!-- FLASH MESSAGES -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-wrapper">
+                        {% for category, message in messages %}
+                            <div class="flash-message {{ category }}">
+                                <i class="ph-bold ph-warning-circle"></i> {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+
+            <form method="POST" action="{{ url_for('faculty_auth.faculty_login') }}">
+                
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <!-- FACULTY ID -->
+                <div class="floating-group">
+                    <input type="text"
+                           name="faculty_id"
+                           class="floating-input"
+                           placeholder=" "
+                           required>
+                    <label class="floating-label" style="display: flex; align-items: center; gap: 8px;">
+                        <i class="ph-duotone ph-identification-card" style="font-size: 1.1rem;"></i> Faculty ID
+                    </label>
+                    <div class="focus-line faculty-focus"></div>
+                </div>
+
+                <!-- PASSWORD -->
+                <div class="floating-group">
+                    <input type="password"
+                           name="password"
+                           class="floating-input"
+                           placeholder=" "
+                           required>
+                    <label class="floating-label" style="display: flex; align-items: center; gap: 8px;">
+                        <i class="ph-duotone ph-lock-key" style="font-size: 1.1rem;"></i> Password
+                    </label>
+                    <div class="focus-line faculty-focus"></div>
+                </div>
+
+
+                <div class="form-options" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 35px; font-size: 0.9rem;">
+                    <label class="remember-option" style="color: rgba(255,255,255,0.7); display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" style="accent-color: #10b981;">
+                        Secure Session
+                    </label>
+
+                    <a href="#" class="highlight-link faculty-link" style="color: #10b981;">
+                        Recovery Mode
+                    </a>
+                </div>
+
+
+                <button type="submit" class="primary-btn faculty-btn">
+                    ENTER DASHBOARD
+                    <i class="ph-bold ph-arrow-right"></i>
+                </button>
+
+            </form>
+
+
+            <div class="form-footer" style="padding-top: 20px; text-align: center;">
+                <p>
+                    New Class Teacher?
+                    <a href="{{ url_for('faculty_auth.faculty_register') }}"
+                       class="highlight-link faculty-link" style="color: #10b981; border-bottom: 1px dashed #10b981;">
+                        Initialize Profile
+                    </a>
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="auth-bg">
+    <div class="gradient-layer"></div>
+</div>
+
+<div class="auth-container">
+
+    <div class="auth-card hod-theme register-layout">
+
+        <!-- LEFT VISUAL -->
+        <div class="auth-visual hod-visual" style="position: relative; overflow: hidden;">
+            
+            <!-- Premium HOD Red Aura -->
+            <div style="position: absolute; top: -20%; left: -20%; width: 450px; height: 450px; background: radial-gradient(circle, rgba(239,68,68,0.15), transparent 70%); filter: blur(40px); pointer-events: none;"></div>
+
+            <div style="position: relative; z-index: 2;">
+                <span class="visual-badge hod-badge" style="background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.4); color: #ef4444;">
+                    <span style="display:inline-block; width:6px; height:6px; background:#ef4444; border-radius:50%; margin-right:8px; box-shadow: 0 0 10px #ef4444;"></span>
+                    EXECUTIVE ONBOARDING
+                </span>
+
+                <h2 style="font-size: 2.8rem; margin-top: 20px;">
+                    Department <span style="background: linear-gradient(135deg, #ef4444, #fca5a5); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">Initialization</span>
+                </h2>
+
+                <p style="font-size: 1.05rem; line-height: 1.6; opacity: 0.9;">
+                    Configure your department master profile to permanently generate a secure administrative access key and establish ultimate authority.
+                </p>
+
+                <div class="mini-stat-grid" style="display: flex; gap: 15px; margin-bottom: 40px; width: 100%;">
+                    <div class="stat-box" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); padding: 16px 20px; border-radius: 14px; display: flex; flex-direction: column; align-items: flex-start; backdrop-filter: blur(10px); flex: 1; transition: all 0.3s ease;">
+                        <span style="font-size: 1.25rem; font-weight: 800; color: white; margin-bottom: 4px; display: flex; align-items: center; gap: 8px;"><i class="ph-duotone ph-key"></i> MASTER</span>
+                        <small style="font-size: 0.75rem; color: rgba(255, 255, 255, 0.6); text-transform: uppercase;">Credential Generation</small>
+                    </div>
+                    <div class="stat-box" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); padding: 16px 20px; border-radius: 14px; display: flex; flex-direction: column; align-items: flex-start; backdrop-filter: blur(10px); flex: 1; transition: all 0.3s ease;">
+                        <span style="font-size: 1.25rem; font-weight: 800; color: white; margin-bottom: 4px; display: flex; align-items: center; gap: 8px;"><i class="ph-duotone ph-buildings"></i> SINGLE</span>
+                        <small style="font-size: 0.75rem; color: rgba(255, 255, 255, 0.6); text-transform: uppercase;">Dept Authority</small>
+                    </div>
+                </div>
+
+                <div class="visual-footer" style="padding-top: 15px; border-top: 1px solid rgba(239,68,68,0.2);">
+                    MASTER_CONFIGURATION_NODE • FMS v2.0
+                </div>
+            </div>
+        </div>
+
+
+        <!-- RIGHT FORM -->
+        <div class="auth-form">
+
+            <div class="top-bar">
+                <a href="{{ url_for('auth.hod_gateway') }}" class="back-link">
+                    <i class="ph-bold ph-arrow-left"></i> Cancel
+                </a>
+            </div>
+
+            <div class="form-header">
+                <h3 style="font-size: 1.8rem;">Department Setup</h3>
+                <p>Enter official department configuration details</p>
+            </div>
+
+            <!-- JS Error Container -->
+            <div id="jsFormError" class="flash-message error hidden" style="margin-bottom: 25px; display: none;">
+                <i class="ph-bold ph-warning-octagon" style="margin-right: 5px;"></i> <span id="errorText"></span>
+            </div>
+
+            <form id="hodForm"
+                  method="POST"
+                  action="{{ url_for('auth.hod_onboarding') }}"
+                  class="register-grid">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="floating-group">
+                    <input type="text" name="first_name" class="floating-input" placeholder=" " required>
+                    <label class="floating-label" style="display: flex; align-items: center; gap: 6px;">
+                        <i class="ph-duotone ph-user-circle"></i> First Name
+                    </label>
+                    <div class="focus-line hod-focus"></div>
+                </div>
+
+                <div class="floating-group">
+                    <input type="text" name="last_name" class="floating-input" placeholder=" " required>
+                    <label class="floating-label" style="display: flex; align-items: center; gap: 6px;">
+                        <i class="ph-duotone ph-user-circle"></i> Last Name
+                    </label>
+                    <div class="focus-line hod-focus"></div>
+                </div>
+
+                <div class="floating-group full-span">
+                    <input type="text" name="department" class="floating-input" placeholder=" " required>
+                    <label class="floating-label" style="display: flex; align-items: center; gap: 6px;">
+                        <i class="ph-duotone ph-buildings"></i> Department Name
+                    </label>
+                    <div class="focus-line hod-focus"></div>
+                </div>
+
+                <div class="floating-group">
+                    <input type="text" name="batch_range" class="floating-input" placeholder=" " required>
+                    <label class="floating-label" style="display: flex; align-items: center; gap: 6px;">
+                        <i class="ph-duotone ph-calendar-blank"></i> Academic Batch Range
+                    </label>
+                    <div class="focus-line hod-focus"></div>
+                </div>
+
+                <div class="floating-group">
+                    <input type="number" name="sections_count" min="1" class="floating-input" placeholder=" " required>
+                    <label class="floating-label" style="display: flex; align-items: center; gap: 6px;">
+                        <i class="ph-duotone ph-squares-four"></i> Total Sections
+                    </label>
+                    <div class="focus-line hod-focus"></div>
+                </div>
+
+                <div class="floating-group">
+                    <input type="number" name="total_students" class="floating-input" placeholder=" ">
+                    <label class="floating-label" style="display: flex; align-items: center; gap: 6px;">
+                        <i class="ph-duotone ph-users"></i> Total Students (Optional)
+                    </label>
+                    <div class="focus-line hod-focus"></div>
+                </div>
+
+                <div class="floating-group">
+                    <input type="number" name="total_faculties" class="floating-input" placeholder=" ">
+                    <label class="floating-label" style="display: flex; align-items: center; gap: 6px;">
+                        <i class="ph-duotone ph-users-three"></i> Total Faculties (Optional)
+                    </label>
+                    <div class="focus-line hod-focus"></div>
+                </div>
+
+                <div class="floating-group full-span">
+                    <input type="email" name="email" class="floating-input" placeholder=" ">
+                    <label class="floating-label" style="display: flex; align-items: center; gap: 6px;">
+                        <i class="ph-duotone ph-envelope-simple"></i> Official Email (Optional)
+                    </label>
+                    <div class="focus-line hod-focus"></div>
+                </div>
+
+                <button type="submit"
+                        class="primary-btn hod-btn full-span">
+                    Generate Secure Access Code
+                    <i class="ph-bold ph-key"></i>
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ACCESS CODE MODAL -->
+<div id="codeModal" class="modal-overlay hidden">
+    <div class="modal-card hod-modal">
+
+        <div class="modal-icon hod-icon">
+            <i class="ph-duotone ph-shield-check"></i>
+        </div>
+
+        <h3>Master Key Generated</h3>
+
+        <p>
+            Copy this access code now. For security reasons,
+            it will not be displayed again.
+        </p>
+
+        <div class="code-box hod-code">
+            <span id="animatedCode">••••••</span>
+            <button class="copy-btn hod-btn" onclick="copyCode()">
+                Copy
+            </button>
+        </div>
+
+        <p id="copyStatus" class="copy-status hidden">
+            ✓ Code copied successfully
+        </p>
+
+        <button class="primary-btn hod-btn full-width"
+                onclick="goToHodLogin()">
+            Proceed to Secure Login
+            <i class="ph-bold ph-arrow-right"></i>
+        </button>
+
+    </div>
+</div>
+
+<script>
+// We replace the external auth.js link with the localized JS to natively handle form errors gracefully 
+// without relying on blocky browser alerts.
+const form = document.getElementById("hodForm");
+const modal = document.getElementById("codeModal");
+const codeText = document.getElementById("animatedCode");
+const jsFormError = document.getElementById("jsFormError");
+const errorText = document.getElementById("errorText");
+
+form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    
+    jsFormError.style.display = "none";
+
+    const submitBtn = form.querySelector("button");
+    const originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = "Generating Master Key...";
+
+    const formData = new FormData(form);
+
+    const response = await fetch("{{ url_for('auth.hod_onboarding') }}", {
+        method: "POST",
+        body: formData
+    });
+
+    const result = await response.json();
+
+    if (result.status === "success") {
+        codeText.textContent = result.access_code;
+        modal.classList.remove("hidden");
+    } else {
+        errorText.textContent = result.message || "Initialization failed. Check inputs.";
+        jsFormError.style.display = "block";
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    }
+});
+
+function copyCode() {
+    navigator.clipboard.writeText(codeText.textContent);
+    document.getElementById("copyStatus").classList.remove("hidden");
+}
+
+function goToHodLogin() {
+    window.location.href = "{{ url_for('auth.hod_login') }}";
+}
+</script>
+
+{% endblock %}

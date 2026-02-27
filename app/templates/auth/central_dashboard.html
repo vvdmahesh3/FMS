@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div style="max-width: 1000px; margin: 40px auto; padding: 32px;">
+
+  <!-- HEADER -->
+  <div style="margin-bottom: 30px;">
+    <h1>Central Dashboard</h1>
+    <p style="color:#64748b;">
+      Logged in as <strong>{{ role | upper }}</strong>
+    </p>
+  </div>
+
+  <hr style="margin-bottom: 30px;">
+
+  <!-- ================= HOD ================= -->
+  {% if role == "hod" %}
+<hr style="margin:30px 0;">
+
+<h3>Pending Faculty Approvals</h3>
+
+{% if pending_faculty %}
+<table style="width:100%; border-collapse: collapse; margin-top: 15px;">
+  <tr style="background:#f1f5f9;">
+    <th style="padding:10px; text-align:left;">Faculty Name</th>
+    <th style="padding:10px;">Dept</th>
+    <th style="padding:10px;">Section</th>
+    <th style="padding:10px;">Action</th>
+  </tr>
+
+  {% for f in pending_faculty %}
+  <tr style="border-bottom:1px solid #e5e7eb;">
+    <td style="padding:10px;">{{ f.full_name }}</td>
+    <td style="padding:10px; text-align:center;">{{ f.department }}</td>
+    <td style="padding:10px; text-align:center;">{{ f.section }}</td>
+    <td style="padding:10px; text-align:center;">
+      <form method="POST" action="{{ url_for('central_dashboard.approve_faculty', faculty_id=f.id) }}" style="display:inline;">
+        <button style="padding:6px 12px; background:#16a34a; color:white; border:none; border-radius:6px;">
+          Approve
+        </button>
+      </form>
+      <form method="POST" action="{{ url_for('central_dashboard.reject_faculty', faculty_id=f.id) }}" style="display:inline;">
+        <button style="padding:6px 12px; background:#dc2626; color:white; border:none; border-radius:6px;">
+          Reject
+        </button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p style="color:#64748b; margin-top:10px;">No pending faculty approvals.</p>
+{% endif %}
+
+
+  <!-- ================= FACULTY ================= -->
+  {% if role == "faculty" %}
+    <section>
+      <h2>Faculty Workspace</h2>
+
+      <p style="color:#475569;">
+        Section: <strong>{{ user.section }}</strong> |
+        Department: <strong>{{ user.department }}</strong>
+      </p>
+
+      <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 12px;">
+
+        {% if permissions.get("upload_students") %}
+          <a href="{{ url_for('faculty.upload_page') }}"
+             style="padding:12px 18px; background:#16a34a; color:white;
+                    border-radius:10px; text-decoration:none; width: fit-content;">
+            📄 Upload / Manage Student Records
+          </a>
+        {% endif %}
+
+        <span style="color:#94a3b8; font-size:0.9rem;">
+          Attendance, assignments, and reports will unlock in next phases.
+        </span>
+      </div>
+    </section>
+  {% endif %}
+
+  <!-- ================= STUDENT ================= -->
+  {% if role == "student" %}
+    <section>
+      <h2>Student Portal</h2>
+
+      <p><strong>Name:</strong> {{ user.full_name }}</p>
+      <p><strong>Branch:</strong> {{ user.branch }}</p>
+      <p><strong>Section:</strong> {{ user.section }}</p>
+      <p><strong>Year:</strong> {{ user.year or "—" }}</p>
+
+      <p style="margin-top: 20px; color:#64748b;">
+        Academic features unlock as faculty publish data.
+      </p>
+    </section>
+  {% endif %}
+
+</div>
+{% endblock %}

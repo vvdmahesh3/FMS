@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="gateway-bg">
+    <div class="gradient-layer"></div>
+</div>
+
+<div class="gateway-container">
+
+    <div class="gateway-card-main faculty-theme">
+
+        <div class="gateway-header">
+
+            <a href="{{ url_for('auth.role_select') }}" class="back-link">
+                <i class="ph-bold ph-arrow-left"></i> Role Selection
+            </a>
+
+            <span class="system-badge faculty-badge">
+                FACULTY ACCESS NODE
+            </span>
+
+            <h2 class="gateway-title">
+                Faculty <span>Operations</span>
+            </h2>
+
+            <p class="gateway-subtitle">
+                Access classroom management tools or create a new faculty profile
+            </p>
+
+        </div>
+
+        <div class="gateway-grid">
+
+            <!-- LOGIN CARD -->
+            <a href="{{ url_for('faculty_auth.faculty_login') }}" class="gateway-option faculty-login">
+
+                <div class="option-icon">
+                    <i class="ph-duotone ph-lock-key"></i>
+                </div>
+
+                <div class="option-content">
+                    <h3>Faculty Login</h3>
+                    <p>Manage existing sections, students & academic records</p>
+                </div>
+
+                <div class="option-arrow">
+                    <i class="ph-bold ph-arrow-right"></i>
+                </div>
+
+                <div class="hover-glow"></div>
+            </a>
+
+            <!-- REGISTER CARD -->
+            <a href="{{ url_for('faculty_auth.faculty_register') }}" class="gateway-option faculty-register">
+
+                <div class="option-icon">
+                    <i class="ph-duotone ph-user-plus"></i>
+                </div>
+
+                <div class="option-content">
+                    <h3>Create Account</h3>
+                    <p>Register as a class teacher for a new section</p>
+                </div>
+
+                <div class="option-arrow">
+                    <i class="ph-bold ph-arrow-right"></i>
+                </div>
+
+                <div class="hover-glow"></div>
+            </a>
+
+        </div>
+
+        <div class="gateway-footer">
+            FMS v2.0 • Faculty Control Layer
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

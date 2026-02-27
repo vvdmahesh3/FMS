@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="auth-bg">
+    <div class="gradient-layer"></div>
+</div>
+
+<div class="auth-container">
+
+    <div class="auth-card faculty-theme upload-layout">
+
+        <!-- LEFT CONTEXT PANEL -->
+        <div class="auth-visual faculty-visual">
+
+            <span class="visual-badge faculty-badge">
+                STUDENT SYNC MODULE
+            </span>
+
+            <h2>
+                Section <span>Data Control</span>
+            </h2>
+
+            <p>
+                Upload your official student master sheet.
+                The system validates structure, removes duplicates,
+                and securely inserts valid records.
+            </p>
+
+            <div class="mini-stat-grid">
+                <div class="stat-box">
+                    <span>{{ faculty.section }}</span>
+                    <small>Section</small>
+                </div>
+                <div class="stat-box">
+                    <span>{{ faculty.department }}</span>
+                    <small>Department</small>
+                </div>
+            </div>
+
+            <div class="visual-footer">
+                FACULTY_NODE • {{ faculty.faculty_id }}
+            </div>
+
+        </div>
+
+        <!-- RIGHT WORKSPACE -->
+        <div class="auth-form">
+
+            <div class="top-bar">
+                <span class="system-status faculty-status">
+                    VERIFIED SESSION
+                </span>
+
+                <a href="{{ url_for('auth.logout') }}" class="back-link">
+                    Logout
+                </a>
+            </div>
+
+            <div class="form-header">
+                <h3>Upload Student Master File</h3>
+                <p>Accepted formats: .csv / .xlsx</p>
+            </div>
+
+            <!-- UPLOAD FORM -->
+            <form id="uploadForm"
+                  method="POST"
+                  enctype="multipart/form-data"
+                  action="{{ url_for('faculty.upload_students') }}">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="upload-dropzone" id="dropZone">
+                    <i class="ph-bold ph-file-arrow-up"></i>
+                    <p>Drag & Drop file here</p>
+                    <small>or click to browse</small>
+
+                    <input type="file"
+                           name="file"
+                           id="fileInput"
+                           accept=".csv,.xlsx"
+                           required>
+                </div>
+
+                <div class="selected-file" id="fileInfo">
+                    <span id="fileName">No file selected</span>
+                </div>
+
+                <button type="submit"
+                        class="primary-btn faculty-btn full-width"
+                        id="uploadBtn">
+                    PROCESS & SYNC
+                    <i class="ph-bold ph-arrow-right"></i>
+                </button>
+
+            </form>
+
+            <!-- RESULT CONSOLE -->
+            <div id="uploadConsole" class="upload-console hidden">
+
+                <h4>Upload Report</h4>
+
+                <div class="console-grid">
+                    <div class="console-box success">
+                        <span id="insertedCount">0</span>
+                        <small>Inserted</small>
+                    </div>
+
+                    <div class="console-box neutral">
+                        <span id="skippedCount">0</span>
+                        <small>Skipped (Existing)</small>
+                    </div>
+                </div>
+
+                <div id="warningBox"
+                     class="warning-box hidden">
+                </div>
+
+            </div>
+
+        </div>
+
+            <!-- PENDING REGISTRATIONS -->
+            {% if pending_students %}
+            <div class="upload-console" style="margin-top: 30px; display: block; border-color: #f59e0b; background: rgba(245, 158, 11, 0.08);">
+                <h4 style="color: #f59e0b; margin-bottom: 15px;">Pending Manual Registrations ({{ pending_students|length }})</h4>
+                <ul style="list-style: none; padding: 0; margin: 0;">
+                    {% for student in pending_students %}
+                    <li style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding: 15px; background: rgba(0,0,0,0.2); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                        <div style="text-align: left;">
+                            <strong style="color: white; font-size: 1.05rem;">{{ student.full_name }}</strong>
+                            <span style="color: #cbd5e1; font-size: 0.9rem; margin-left: 8px;">({{ student.pin_number }})</span>
+                            <br>
+                            <small style="color: #94a3b8;">Sec: {{ student.section }} • Year: {{ student.year }}</small>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <form method="POST" action="{{ url_for('faculty.approve_student', student_id=student.id) }}" style="margin: 0;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" style="background: #10b981; color: white; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.85rem; transition: 0.2s;">Approve</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('faculty.reject_student', student_id=student.id) }}" style="margin: 0;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" style="background: transparent; color: #ef4444; border: 1px solid #ef4444; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.85rem; transition: 0.2s;">Reject</button>
+                            </form>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+    </div>
+
+</div>
+
+
+<script>
+const uploadForm = document.getElementById("uploadForm");
+const fileInput = document.getElementById("fileInput");
+const fileName = document.getElementById("fileName");
+const uploadBtn = document.getElementById("uploadBtn");
+const consoleBox = document.getElementById("uploadConsole");
+const insertedCount = document.getElementById("insertedCount");
+const skippedCount = document.getElementById("skippedCount");
+const warningBox = document.getElementById("warningBox");
+const dropZone = document.getElementById("dropZone");
+
+/* Show selected file name */
+fileInput.addEventListener("change", function () {
+    fileName.textContent = this.files[0] ? this.files[0].name : "No file selected";
+});
+
+/* Drag & Drop Support */
+dropZone.addEventListener("dragover", e => {
+    e.preventDefault();
+    dropZone.classList.add("drag-active");
+});
+
+dropZone.addEventListener("dragleave", () => {
+    dropZone.classList.remove("drag-active");
+});
+
+dropZone.addEventListener("drop", e => {
+    e.preventDefault();
+    dropZone.classList.remove("drag-active");
+    fileInput.files = e.dataTransfer.files;
+    fileName.textContent = e.dataTransfer.files[0].name;
+});
+
+/* Upload Process */
+uploadForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    uploadBtn.disabled = true;
+    uploadBtn.innerHTML = "Processing...";
+
+    const formData = new FormData(uploadForm);
+
+    try {
+        const response = await fetch("{{ url_for('faculty.upload_students') }}", {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (result.status === "success") {
+
+            insertedCount.textContent = result.inserted;
+            skippedCount.textContent = result.skipped_existing;
+
+            if (result.warnings.row_errors.length > 0) {
+                warningBox.textContent =
+                    "Some rows contained formatting issues. Please review file.";
+                warningBox.classList.remove("hidden");
+            }
+
+            consoleBox.classList.remove("hidden");
+
+        } else {
+            warningBox.textContent = result.message;
+            warningBox.classList.remove("hidden");
+        }
+
+    } catch (error) {
+        warningBox.textContent = "Upload failed. Please try again.";
+        warningBox.classList.remove("hidden");
+    }
+
+    uploadBtn.disabled = false;
+    uploadBtn.innerHTML = "PROCESS & SYNC";
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="auth-bg">
+    <div class="gradient-layer"></div>
+</div>
+
+<div class="auth-container">
+    <div class="auth-card student-theme">
+
+        <!-- LEFT VISUAL -->
+        <div class="auth-visual">
+            <div class="visual-content">
+                <span class="visual-badge">STUDENT PORTAL</span>
+
+                <h2>
+                    Continue Your <span>Academic</span> Journey
+                </h2>
+
+                <p>
+                    Securely access your attendance, performance insights,
+                    assignments, and department updates.
+                </p>
+
+                <div class="visual-footer">
+                    FMS v2.0 • Academic Node
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT FORM -->
+        <div class="auth-form">
+
+            <div class="top-bar">
+                <a href="{{ url_for('auth.role_select') }}" class="back-link">
+                    ← Back
+                </a>
+                <span class="system-status">System Active</span>
+            </div>
+
+            <div class="form-header">
+                <h3>Student Login</h3>
+                <p>Enter your credentials to continue</p>
+            </div>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('student_auth.student_login') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <!-- PIN -->
+                <div class="floating-group">
+                    <input type="text" name="pin" class="floating-input" placeholder=" " required>
+                    <label class="floating-label">Roll Number / PIN</label>
+                    <div class="focus-line"></div>
+                </div>
+
+                <!-- PASSWORD -->
+                <div class="floating-group">
+                    <input type="password" name="password" class="floating-input" placeholder=" " required>
+                    <label class="floating-label">Password</label>
+                    <div class="focus-line"></div>
+                </div>
+
+                <button type="submit" class="primary-btn student-btn">
+                    ACCESS DASHBOARD →
+                </button>
+            </form>
+
+            <div class="form-footer">
+                <p>
+                    Can't find your record?
+                    <br>
+                    <a href="{{ url_for('student_auth.student_register') }}" class="highlight-link">
+                        [ Register Manually ]
+                    </a>
+                </p>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

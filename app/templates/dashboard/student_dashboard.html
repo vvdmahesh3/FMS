@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-wrapper student-theme">
+
+    <!-- HEADER -->
+    <header class="dashboard-header">
+        <h2>Student Dashboard</h2>
+        <p class="subtitle">Your academic overview</p>
+    </header>
+
+    <!-- QUICK INFO -->
+    <section class="dashboard-card">
+        <h3>Profile Snapshot</h3>
+        <ul>
+            <li><strong>Roll Number:</strong> {{ session.student_pin }}</li>
+            <li><strong>Status:</strong> Active</li>
+        </ul>
+    </section>
+
+    <!-- FEATURES GRID -->
+    <section class="dashboard-grid">
+
+        <div class="feature-card disabled">
+            <h4>Attendance</h4>
+            <p>View attendance records</p>
+        </div>
+
+        <div class="feature-card disabled">
+            <h4>Assignments</h4>
+            <p>Track assignment status</p>
+        </div>
+
+        <div class="feature-card disabled">
+            <h4>Resources</h4>
+            <p>Access study materials</p>
+        </div>
+
+        <div class="feature-card disabled">
+            <h4>Progress Report</h4>
+            <p>Performance overview</p>
+        </div>
+
+    </section>
+
+    <footer class="dashboard-footer">
+        <small>Read-only access • Contact faculty for updates</small>
+    </footer>
+
+</div>
+{% endblock %}

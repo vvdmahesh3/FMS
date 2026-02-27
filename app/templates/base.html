@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Faculty Management System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Phosphor Icons for Premium UI -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+
+<body>
+
+<div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+</div>
+
+{% if session.get("role") %}
+<div style="position:fixed; top:20px; right:20px; z-index:1000;">
+    <a href="{{ url_for('auth.logout') }}"
+       style="padding:8px 16px; background:#0f172a; color:white;
+              border-radius:20px; text-decoration:none; font-weight:700;">
+        Logout
+    </a>
+</div>
+{% endif %}
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-wrapper faculty-theme">
+
+    <!-- HEADER -->
+    <header class="dashboard-header">
+        <h2>Faculty Dashboard</h2>
+        <p class="subtitle">Section control panel</p>
+    </header>
+
+    <!-- FACULTY INFO -->
+    <section class="dashboard-card">
+        <h3>Faculty Information</h3>
+        <ul>
+            <li><strong>Faculty ID:</strong> {{ session.faculty_id }}</li>
+            <li><strong>Role:</strong> Class Faculty</li>
+        </ul>
+    </section>
+
+    <!-- ACTIONS -->
+    <section class="dashboard-grid">
+
+        <a href="/faculty/dashboard" class="feature-card">
+            <h4>Student Upload</h4>
+            <p>Upload / update student list</p>
+        </a>
+
+        <div class="feature-card disabled">
+            <h4>Attendance</h4>
+            <p>Mark & review attendance</p>
+        </div>
+
+        <div class="feature-card disabled">
+            <h4>Assignments</h4>
+            <p>Create & track submissions</p>
+        </div>
+
+        <div class="feature-card disabled">
+            <h4>Discussion Room</h4>
+            <p>Student queries & replies</p>
+        </div>
+
+    </section>
+
+    <footer class="dashboard-footer">
+        <small>Faculty access limited to assigned section</small>
+    </footer>
+
+</div>
+{% endblock %}
