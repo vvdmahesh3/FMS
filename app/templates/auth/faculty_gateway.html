@@ -1,83 +1,436 @@
 {% extends "base.html" %}
-
 {% block content %}
+<style>
+    /* =========================================================
+       FACULTY GATEWAY — LEVEL 02 · OPERATIONS CENTER
+       Green/Emerald Identity · Synced with system aesthetic
+       ========================================================= */
 
-<div class="gateway-bg">
-    <div class="gradient-layer"></div>
+    body {
+        margin: 0;
+        background-color: #050505 !important;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        color: #ffffff;
+        overflow-x: hidden;
+    }
+    .bg-blobs { display: none !important; }
+
+    main {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        z-index: 1;
+    }
+
+    /* ─── Page Transition ─── */
+    .page-exit-overlay {
+        position: fixed; inset: 0; z-index: 9999;
+        background: #050505; opacity: 0; pointer-events: none;
+        transition: opacity 0.5s cubic-bezier(.4,0,.2,1);
+    }
+    .page-exit-overlay.active { opacity: 1; pointer-events: all; }
+
+    /* ─── Cinematic BG: Green dominant ─── */
+    .cinematic-bg {
+        position: fixed; inset: 0; z-index: -1;
+        overflow: hidden; background: #050505;
+    }
+    .cinematic-bg::before {
+        content: ""; position: fixed; inset: 0;
+        background:
+            radial-gradient(circle at 30% 20%, rgba(16,185,129,0.12), transparent 50%),
+            radial-gradient(circle at 70% 80%, rgba(5,150,105,0.08), transparent 50%),
+            radial-gradient(circle at 50% 50%, rgba(52,211,153,0.03), transparent 60%);
+        pointer-events: none; z-index: 1;
+    }
+    .cinematic-bg::after {
+        content: ''; position: fixed; inset: 0; opacity: 0.025;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        pointer-events: none; z-index: 10; mix-blend-mode: overlay;
+    }
+
+    .ambient-orb {
+        position: absolute; border-radius: 50%;
+        filter: blur(140px); opacity: 0.3;
+        animation: orbFloat 18s infinite alternate ease-in-out;
+        will-change: transform;
+    }
+    .orb-1 { width: 55vw; height: 55vw; max-width: 650px; max-height: 650px; background: rgba(16,185,129,0.14); top: -15%; right: -8%; }
+    .orb-2 { width: 45vw; height: 45vw; max-width: 550px; max-height: 550px; background: rgba(5,150,105,0.08); bottom: -8%; left: -5%; animation-delay: -7s; }
+
+    .mouse-aura {
+        position: fixed; width: 500px; height: 500px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(16,185,129,0.05), rgba(52,211,153,0.03), transparent 70%);
+        filter: blur(80px); pointer-events: none; z-index: 0;
+        transform: translate(-50%,-50%);
+        transition: left 0.6s cubic-bezier(.4,0,.2,1), top 0.6s cubic-bezier(.4,0,.2,1);
+        will-change: left, top;
+    }
+
+    @keyframes orbFloat {
+        0% { transform: translate(0,0) scale(1); }
+        50% { transform: translate(35px,-35px) scale(1.06); }
+        100% { transform: translate(-20px,30px) scale(0.96); }
+    }
+
+    /* ─── Status Bar ─── */
+    .system-status-bar {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 10px 28px;
+        background: rgba(5,5,5,0.5);
+        backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+        opacity: 0; animation: fadeDown 0.8s 0.1s cubic-bezier(.4,0,.2,1) forwards;
+    }
+    .status-left a {
+        color: rgba(255,255,255,0.45); text-decoration: none;
+        font-size: 0.72rem; font-weight: 600;
+        letter-spacing: 0.15em; text-transform: uppercase;
+        transition: color 300ms ease;
+        display: flex; align-items: center; gap: 6px;
+    }
+    .status-left a:hover { color: rgba(255,255,255,0.8); }
+    .status-right {
+        display: flex; align-items: center; gap: 8px;
+        font-size: 0.62rem; font-weight: 600;
+        letter-spacing: 0.22em; text-transform: uppercase;
+        color: rgba(255,255,255,0.4);
+    }
+    .status-dot {
+        width: 6px; height: 6px; background: #10b981; border-radius: 50%;
+        box-shadow: 0 0 8px rgba(16,185,129,0.9);
+        animation: statusPulse 2s ease-in-out infinite;
+    }
+    @keyframes statusPulse {
+        0%,100% { box-shadow: 0 0 6px rgba(16,185,129,0.8); }
+        50% { box-shadow: 0 0 14px rgba(16,185,129,1), 0 0 28px rgba(16,185,129,0.25); }
+    }
+    @keyframes fadeDown { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:translateY(0); } }
+
+    /* ─── Main Container ─── */
+    .gateway-wrapper {
+        width: 100%; max-width: 880px;
+        padding: 100px 28px 60px;
+        position: relative; z-index: 2;
+        display: flex; flex-direction: column; align-items: center;
+        opacity: 0; transform: translateY(25px);
+        animation: fadeUp 1s 0.2s cubic-bezier(.4,0,.2,1) forwards;
+        transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .gateway-wrapper.exiting { opacity: 0; transform: scale(0.97) translateY(10px); }
+
+    /* ─── Hero ─── */
+    .gateway-hero { text-align: center; margin-bottom: 48px; position: relative; }
+    .hero-watermark {
+        position: absolute;
+        font-size: clamp(4rem, 9vw, 8rem);
+        font-weight: 900; opacity: 0.02;
+        top: -40px; left: 50%; transform: translateX(-50%);
+        letter-spacing: 12px; color: #10b981;
+        pointer-events: none; user-select: none; white-space: nowrap;
+    }
+
+    .authority-badge {
+        display: inline-flex; align-items: center; gap: 9px;
+        padding: 6px 16px;
+        background: rgba(16,185,129,0.06);
+        border: 1px solid rgba(16,185,129,0.15);
+        border-radius: 6px;
+        font-size: 0.6rem; font-weight: 700;
+        letter-spacing: 0.32em; text-transform: uppercase;
+        color: #34d399; margin-bottom: 24px;
+        animation: badgePulse 4s ease-in-out infinite;
+    }
+    @keyframes badgePulse {
+        0%,100% { box-shadow: 0 0 0 rgba(16,185,129,0); border-color: rgba(16,185,129,0.15); }
+        50% { box-shadow: 0 0 20px rgba(16,185,129,0.06); border-color: rgba(16,185,129,0.25); }
+    }
+    .authority-badge .a-dot {
+        width: 5px; height: 5px; background: #10b981; border-radius: 50%;
+        box-shadow: 0 0 8px rgba(16,185,129,0.8);
+        animation: dotPulse 2s ease-in-out infinite;
+    }
+    @keyframes dotPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.3); } }
+
+    .gateway-title {
+        font-size: clamp(2.4rem, 4.5vw, 3.4rem);
+        font-weight: 300; letter-spacing: -0.01em;
+        line-height: 1.15; margin: 0 0 14px 0;
+        color: rgba(255,255,255,0.88);
+    }
+    .gateway-title .title-accent {
+        font-weight: 700;
+        background: linear-gradient(135deg, #10b981, #34d399, #6ee7b7, #10b981);
+        background-size: 300% 100%;
+        -webkit-background-clip: text; background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: gradientShift 6s ease infinite;
+    }
+    @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    .hero-line {
+        width: 0; height: 2px; margin: 20px auto;
+        background: linear-gradient(90deg, transparent, #10b981, #34d399, transparent);
+        border-radius: 4px;
+        animation: lineExpand 1.2s 0.8s cubic-bezier(.4,0,.2,1) forwards;
+    }
+    @keyframes lineExpand { to { width: 80px; } }
+
+    .gateway-sub {
+        font-size: 0.9rem; color: rgba(255,255,255,0.4);
+        margin: 0; letter-spacing: 0.03em;
+        opacity: 0; animation: fadeUp 0.8s 1s cubic-bezier(.4,0,.2,1) forwards;
+    }
+
+    /* ─── Command Visual ─── */
+    .command-visual {
+        position: relative; width: 100%;
+        display: flex; align-items: center; justify-content: center;
+        margin-bottom: 48px; min-height: 160px;
+    }
+    .cmd-shield { position: relative; width: 100px; height: 100px; display: flex; align-items: center; justify-content: center; }
+    .cmd-shield-icon {
+        font-size: 2.8rem; color: rgba(16,185,129,0.7); z-index: 3;
+        filter: drop-shadow(0 4px 16px rgba(16,185,129,0.3));
+        animation: cmdPulse 3s ease-in-out infinite;
+    }
+    @keyframes cmdPulse {
+        0%,100% { transform: scale(1); filter: drop-shadow(0 4px 16px rgba(16,185,129,0.3)); }
+        50% { transform: scale(1.06); filter: drop-shadow(0 6px 24px rgba(16,185,129,0.5)); }
+    }
+
+    .cmd-orbit {
+        position: absolute;
+        border: 1px solid rgba(16,185,129,0.06);
+        border-radius: 50%; animation: orbitSpin linear infinite;
+    }
+    .cmd-orbit-1 { width: 130px; height: 130px; animation-duration: 10s; border-color: rgba(16,185,129,0.08); }
+    .cmd-orbit-2 { width: 180px; height: 180px; animation-duration: 16s; animation-direction: reverse; border-style: dashed; border-color: rgba(16,185,129,0.04); }
+    .cmd-orbit-3 { width: 230px; height: 230px; animation-duration: 22s; border-color: rgba(16,185,129,0.03); }
+    .cmd-orbit-dot {
+        position: absolute; width: 5px; height: 5px;
+        background: #34d399; border-radius: 50%;
+        box-shadow: 0 0 8px rgba(52,211,153,0.6);
+        top: -2px; left: 50%; transform: translateX(-50%);
+    }
+    @keyframes orbitSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .cmd-particle { position: absolute; opacity: 0.12; pointer-events: none; }
+    .cp-1 { width: 8px; height: 8px; border: 2px solid #34d399; border-radius: 50%; top: 10%; left: 15%; animation: floatA 6s ease-in-out infinite; }
+    .cp-2 { width: 6px; height: 6px; border: 2px solid #10b981; bottom: 15%; right: 18%; animation: floatB 7s ease-in-out infinite; transform: rotate(45deg); }
+    .cp-3 { width: 4px; height: 4px; background: #34d399; border-radius: 50%; top: 30%; right: 12%; animation: floatA 5s 1s ease-in-out infinite; opacity: 0.2; }
+    .cp-4 { width: 3px; height: 3px; background: #10b981; border-radius: 50%; bottom: 25%; left: 20%; animation: floatB 6s 2s ease-in-out infinite; opacity: 0.18; }
+    @keyframes floatA { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-8px,-12px); } }
+    @keyframes floatB { 0%,100% { transform: translate(0,0) rotate(45deg); } 50% { transform: translate(10px,-8px) rotate(90deg); } }
+
+    /* ─── Action Cards ─── */
+    .action-grid {
+        display: grid; grid-template-columns: 1fr 1fr;
+        gap: 20px; width: 100%;
+        opacity: 0; transform: translateY(30px);
+        animation: fadeUp 0.8s 0.6s cubic-bezier(.4,0,.2,1) forwards;
+    }
+    @media (max-width: 640px) { .action-grid { grid-template-columns: 1fr; max-width: 420px; } .gateway-wrapper { padding: 80px 20px 40px; } }
+
+    .action-card {
+        position: relative;
+        background: rgba(255,255,255,0.025);
+        backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-top-color: rgba(255,255,255,0.1);
+        border-left-color: rgba(255,255,255,0.08);
+        border-radius: 22px; padding: 36px 30px;
+        text-decoration: none; color: #fff;
+        display: flex; flex-direction: column; overflow: hidden;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.15), 0 8px 24px rgba(0,0,0,0.2), 0 20px 60px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.04);
+        transition: all 400ms cubic-bezier(.4,0,.2,1);
+    }
+    .action-card:hover {
+        transform: translateY(-6px) scale(1.02);
+        border-top-color: rgba(255,255,255,0.16);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 12px 32px rgba(0,0,0,0.25), 0 30px 80px rgba(0,0,0,0.15), 0 0 40px var(--card-glow), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .action-card:active { transform: translateY(-1px) scale(0.99); transition: transform 100ms ease; }
+    .action-card.clicked { transform: scale(0.97) !important; opacity: 0.7; transition: all 300ms cubic-bezier(.4,0,.2,1); }
+
+    .card-shine {
+        position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.02) 25%, transparent 30%);
+        transform: translateX(-100%);
+        transition: transform 700ms cubic-bezier(.4,0,.2,1);
+        pointer-events: none; z-index: 2;
+    }
+    .action-card:hover .card-shine { transform: translateX(100%); }
+
+    .card-accent {
+        position: absolute; top: 0; left: 0; right: 0; height: 2px;
+        background: var(--accent-gradient); opacity: 0;
+        transition: opacity 400ms cubic-bezier(.4,0,.2,1);
+    }
+    .action-card:hover .card-accent { opacity: 1; }
+
+    .login-card { --card-glow: rgba(16,185,129,0.12); --accent-gradient: linear-gradient(90deg, #10b981, #34d399); }
+    .register-card { --card-glow: rgba(59,130,246,0.1); --accent-gradient: linear-gradient(90deg, #3b82f6, #60a5fa); }
+
+    .card-icon {
+        width: 56px; height: 56px; border-radius: 16px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.6rem; margin-bottom: 20px;
+        background: rgba(255,255,255,0.025);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-top-color: rgba(255,255,255,0.08);
+        color: rgba(255,255,255,0.45);
+        transition: all 400ms cubic-bezier(.4,0,.2,1);
+    }
+    .login-card:hover .card-icon { color: #34d399; background: rgba(16,185,129,0.06); border-color: rgba(16,185,129,0.15); box-shadow: 0 6px 20px rgba(16,185,129,0.1); }
+    .register-card:hover .card-icon { color: #60a5fa; background: rgba(59,130,246,0.06); border-color: rgba(59,130,246,0.15); box-shadow: 0 6px 20px rgba(59,130,246,0.1); }
+
+    .card-label { font-size: 0.58rem; font-weight: 700; letter-spacing: 0.35em; text-transform: uppercase; color: rgba(255,255,255,0.25); margin-bottom: 10px; transition: all 400ms ease; }
+    .action-card:hover .card-label { color: rgba(255,255,255,0.45); }
+
+    .card-title { font-size: 1.3rem; font-weight: 700; margin: 0 0 8px 0; letter-spacing: -0.01em; transition: color 400ms ease; }
+    .login-card:hover .card-title { color: #34d399; }
+    .register-card:hover .card-title { color: #60a5fa; }
+
+    .card-desc { font-size: 0.82rem; color: rgba(255,255,255,0.3); line-height: 1.6; margin: 0 0 22px 0; flex: 1; transition: color 400ms ease; }
+    .action-card:hover .card-desc { color: rgba(255,255,255,0.5); }
+
+    .card-arrow {
+        display: flex; align-items: center; gap: 8px;
+        font-size: 0.7rem; font-weight: 600;
+        letter-spacing: 0.15em; text-transform: uppercase;
+        color: rgba(255,255,255,0.2);
+        transition: all 400ms cubic-bezier(.4,0,.2,1);
+    }
+    .card-arrow i { transition: transform 400ms cubic-bezier(.4,0,.2,1); }
+    .login-card:hover .card-arrow { color: #34d399; }
+    .login-card:hover .card-arrow i { transform: translateX(4px); }
+    .register-card:hover .card-arrow { color: #60a5fa; }
+    .register-card:hover .card-arrow i { transform: translateX(4px); }
+
+    /* ─── Footer ─── */
+    .gateway-footer {
+        margin-top: 48px; display: flex; align-items: center; gap: 14px;
+        opacity: 0; animation: fadeUp 1s 1s cubic-bezier(.4,0,.2,1) forwards;
+    }
+    .footer-pill { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 5px 12px; border-radius: 5px; }
+    .footer-sep { width: 3px; height: 3px; border-radius: 50%; background: rgba(255,255,255,0.1); }
+    .footer-text { font-size: 0.62rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,255,255,0.16); }
+
+    @keyframes fadeUp { from { opacity:0; transform:translateY(25px); } to { opacity:1; transform:translateY(0); } }
+    @media (max-width: 768px) { .mouse-aura { display:none; } .ambient-orb { opacity:0.2; } .command-visual { min-height: 120px; } }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+</style>
+
+<div class="page-exit-overlay" id="pageExitOverlay"></div>
+
+<div class="system-status-bar">
+    <div class="status-left">
+        <a href="{{ url_for('auth.role_select') }}" id="backLink">
+            <i class="ph ph-arrow-left"></i> Role Select
+        </a>
+    </div>
+    <div class="status-right">
+        <span class="status-dot"></span>
+        Level 02 &nbsp;·&nbsp; Faculty Node
+    </div>
 </div>
 
-<div class="gateway-container">
+<div class="cinematic-bg">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+</div>
+<div class="mouse-aura" id="mouseAura"></div>
 
-    <div class="gateway-card-main faculty-theme">
-
-        <div class="gateway-header">
-
-            <a href="{{ url_for('auth.role_select') }}" class="back-link">
-                <i class="ph-bold ph-arrow-left"></i> Role Selection
-            </a>
-
-            <span class="system-badge faculty-badge">
-                FACULTY ACCESS NODE
-            </span>
-
-            <h2 class="gateway-title">
-                Faculty <span>Operations</span>
-            </h2>
-
-            <p class="gateway-subtitle">
-                Access classroom management tools or create a new faculty profile
-            </p>
-
+<div class="gateway-wrapper" id="gatewayWrapper">
+    <div class="gateway-hero">
+        <span class="hero-watermark">FACULTY</span>
+        <div class="authority-badge">
+            <span class="a-dot"></span>
+            Faculty Operations · Level 02
         </div>
-
-        <div class="gateway-grid">
-
-            <!-- LOGIN CARD -->
-            <a href="{{ url_for('faculty_auth.faculty_login') }}" class="gateway-option faculty-login">
-
-                <div class="option-icon">
-                    <i class="ph-duotone ph-lock-key"></i>
-                </div>
-
-                <div class="option-content">
-                    <h3>Faculty Login</h3>
-                    <p>Manage existing sections, students & academic records</p>
-                </div>
-
-                <div class="option-arrow">
-                    <i class="ph-bold ph-arrow-right"></i>
-                </div>
-
-                <div class="hover-glow"></div>
-            </a>
-
-            <!-- REGISTER CARD -->
-            <a href="{{ url_for('faculty_auth.faculty_register') }}" class="gateway-option faculty-register">
-
-                <div class="option-icon">
-                    <i class="ph-duotone ph-user-plus"></i>
-                </div>
-
-                <div class="option-content">
-                    <h3>Create Account</h3>
-                    <p>Register as a class teacher for a new section</p>
-                </div>
-
-                <div class="option-arrow">
-                    <i class="ph-bold ph-arrow-right"></i>
-                </div>
-
-                <div class="hover-glow"></div>
-            </a>
-
-        </div>
-
-        <div class="gateway-footer">
-            FMS v2.0 • Faculty Control Layer
-        </div>
-
+        <h1 class="gateway-title">
+            Faculty <span class="title-accent">Operations</span>
+        </h1>
+        <div class="hero-line"></div>
+        <p class="gateway-sub">Access classroom tools or create your faculty profile</p>
     </div>
 
+    <div class="command-visual">
+        <div class="cmd-particle cp-1"></div>
+        <div class="cmd-particle cp-2"></div>
+        <div class="cmd-particle cp-3"></div>
+        <div class="cmd-particle cp-4"></div>
+        <div class="cmd-shield">
+            <i class="ph-duotone ph-chalkboard-teacher cmd-shield-icon"></i>
+            <div class="cmd-orbit cmd-orbit-1"><div class="cmd-orbit-dot"></div></div>
+            <div class="cmd-orbit cmd-orbit-2"></div>
+            <div class="cmd-orbit cmd-orbit-3"><div class="cmd-orbit-dot"></div></div>
+        </div>
+    </div>
+
+    <div class="action-grid">
+        <a href="{{ url_for('faculty_auth.faculty_login') }}" class="action-card login-card" data-action="login">
+            <div class="card-shine"></div>
+            <div class="card-accent"></div>
+            <div class="card-icon"><i class="ph-duotone ph-lock-key"></i></div>
+            <span class="card-label">Returning Faculty</span>
+            <h3 class="card-title">Faculty Login</h3>
+            <p class="card-desc">Manage sections, student records, and academic operations with your Faculty ID.</p>
+            <div class="card-arrow"><span>Enter</span><i class="ph-bold ph-arrow-right"></i></div>
+        </a>
+        <a href="{{ url_for('faculty_auth.faculty_register') }}" class="action-card register-card" data-action="register">
+            <div class="card-shine"></div>
+            <div class="card-accent"></div>
+            <div class="card-icon"><i class="ph-duotone ph-user-plus"></i></div>
+            <span class="card-label">New Teacher</span>
+            <h3 class="card-title">Create Account</h3>
+            <p class="card-desc">Register as a class teacher and generate your unique Faculty ID for system access.</p>
+            <div class="card-arrow"><span>Setup</span><i class="ph-bold ph-arrow-right"></i></div>
+        </a>
+    </div>
+
+    <div class="gateway-footer">
+        <span class="footer-pill">FMS v2.0</span>
+        <span class="footer-sep"></span>
+        <span class="footer-text">Faculty Control Layer</span>
+    </div>
 </div>
 
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const mouseAura = document.getElementById('mouseAura');
+    const overlay = document.getElementById('pageExitOverlay');
+    const wrapper = document.getElementById('gatewayWrapper');
+    const backLink = document.getElementById('backLink');
+
+    document.addEventListener('mousemove', (e) => {
+        mouseAura.style.left = e.clientX + 'px';
+        mouseAura.style.top = e.clientY + 'px';
+    });
+    backLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        overlay.classList.add('active');
+        wrapper.classList.add('exiting');
+        setTimeout(() => { window.location.href = backLink.getAttribute('href'); }, 400);
+    });
+    document.querySelectorAll('.action-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+            e.preventDefault();
+            card.classList.add('clicked');
+            overlay.classList.add('active');
+            wrapper.classList.add('exiting');
+            setTimeout(() => { window.location.href = card.getAttribute('href'); }, 400);
+        });
+    });
+});
+</script>
 {% endblock %}

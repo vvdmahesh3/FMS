@@ -1,114 +1,803 @@
 {% extends "base.html" %}
 
 {% block content %}
+<style>
+    /* =========================================================
+       STUDENT REGISTRATION — LEVEL 01 · PREMIUM AUTH
+       Synced: Same depth, glass, motion as role_select & login
+       Identity: Blue (#3b82f6) · Student Authority
+       ========================================================= */
 
-<div class="auth-bg">
-    <div class="gradient-layer"></div>
-</div>
+    body {
+        margin: 0;
+        background-color: #050505 !important;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        color: #ffffff;
+        overflow-x: hidden;
+    }
 
-<div class="auth-container">
-    <div class="auth-card student-theme" style="max-width: 800px; grid-template-columns: 1fr;">
+    .bg-blobs { display: none !important; }
 
-        <div class="auth-form" style="padding: 50px;">
-            <div class="top-bar">
-                <a href="{{ url_for('student_auth.student_login') }}" class="back-link">
-                    ← Back to Login
-                </a>
-                <span class="system-status">Registration Active</span>
-            </div>
+    main {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        min-height: 100vh;
+        z-index: 1;
+    }
 
-            <div class="form-header text-center" style="text-align: center; margin-bottom: 25px;">
-                <h3>Manual Registration</h3>
-                <p>Register yourself to your academic department.</p>
-            </div>
+    /* ─── Page Transition ─── */
+    .page-exit-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: #050505;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.5s cubic-bezier(.4,0,.2,1);
+    }
+    .page-exit-overlay.active { opacity: 1; pointer-events: all; }
 
-            {% with messages = get_flashed_messages(with_categories=true) %}
-                {% if messages %}
-                    {% for category, message in messages %}
-                        <div class="flash {{ category }}">
-                            {{ message }}
-                        </div>
-                    {% endfor %}
-                {% endif %}
-            {% endwith %}
+    /* ─── Cinematic Background (Blue Student) ─── */
+    .cinematic-bg {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        overflow: hidden;
+        background: #050505;
+    }
 
-            <!-- Registration Form -->
-            <form method="POST" action="{{ url_for('student_auth.student_register') }}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    .cinematic-bg::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background:
+            radial-gradient(circle at 20% 15%, rgba(59,130,246,0.16), transparent 50%),
+            radial-gradient(circle at 80% 85%, rgba(37,99,235,0.1), transparent 50%);
+        pointer-events: none;
+        z-index: 1;
+    }
 
-                <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+    .cinematic-bg::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        opacity: 0.025;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 10;
+        mix-blend-mode: overlay;
+    }
 
-                    <!-- Full Name -->
-                    <div class="floating-group">
-                        <input type="text" name="full_name" class="floating-input" placeholder=" " required>
-                        <label class="floating-label">Full Name</label>
-                        <div class="focus-line"></div>
-                    </div>
+    .ambient-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(140px);
+        opacity: 0.3;
+        animation: orbFloat 18s infinite alternate ease-in-out;
+        will-change: transform;
+    }
 
-                    <!-- PIN -->
-                    <div class="floating-group">
-                        <input type="text" name="pin" class="floating-input" placeholder=" " required>
-                        <label class="floating-label">Roll Number / PIN</label>
-                        <div class="focus-line"></div>
-                    </div>
+    .orb-1 { width: 55vw; height: 55vw; max-width: 650px; max-height: 650px; background: rgba(59, 130, 246, 0.18); top: -15%; left: -8%; }
+    .orb-2 { width: 45vw; height: 45vw; max-width: 550px; max-height: 550px; background: rgba(37, 99, 235, 0.1); bottom: -8%; right: -5%; animation-delay: -7s; }
 
-                    <!-- Password -->
-                    <div class="floating-group full-span" style="grid-column: span 2;">
-                        <input type="password" name="password" class="floating-input" placeholder=" " required>
-                        <label class="floating-label">Create Password</label>
-                        <div class="focus-line"></div>
-                    </div>
+    .mouse-aura {
+        position: fixed;
+        width: 450px;
+        height: 450px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(59,130,246,0.05), transparent 70%);
+        filter: blur(80px);
+        pointer-events: none;
+        z-index: 0;
+        transform: translate(-50%, -50%);
+        transition: left 0.6s cubic-bezier(.4,0,.2,1), top 0.6s cubic-bezier(.4,0,.2,1);
+        will-change: left, top;
+    }
 
-                    <!-- Branch -->
-                    <div class="floating-group">
-                        <input type="text" name="branch" class="floating-input" placeholder=" " required>
-                        <label class="floating-label">Branch (e.g. CSE)</label>
-                        <div class="focus-line"></div>
-                    </div>
+    @keyframes orbFloat {
+        0% { transform: translate(0, 0) scale(1); }
+        50% { transform: translate(35px, -35px) scale(1.06); }
+        100% { transform: translate(-20px, 30px) scale(0.96); }
+    }
 
-                    <!-- Present Year -->
-                    <div class="floating-group">
-                        <input type="number" name="year" class="floating-input" placeholder=" " required>
-                        <label class="floating-label">Present Year (e.g. 2)</label>
-                        <div class="focus-line"></div>
-                    </div>
+    /* ─── Status Bar ─── */
+    .system-status-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 28px;
+        background: rgba(5, 5, 5, 0.5);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+        opacity: 0;
+        animation: fadeDown 0.8s 0.1s cubic-bezier(.4,0,.2,1) forwards;
+    }
 
-                    <!-- Section -->
-                    <div class="floating-group">
-                        <input type="text" name="section" class="floating-input" placeholder=" " required>
-                        <label class="floating-label">Section (e.g. A)</label>
-                        <div class="focus-line"></div>
-                    </div>
+    .status-left a {
+        color: rgba(255,255,255,0.45);
+        text-decoration: none;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        transition: color 300ms ease;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .status-left a:hover { color: rgba(255,255,255,0.8); }
 
-                    <!-- Teacher / HOD Mapping -->
-                    <div class="floating-group">
-                        <input type="text" name="teacher_name" class="floating-input" placeholder=" " required>
-                        <label class="floating-label">Class Teacher Name</label>
-                        <div class="focus-line"></div>
-                    </div>
+    .status-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.62rem;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.4);
+    }
 
-                    <!-- Gmail (Optional) -->
-                    <div class="floating-group full-span" style="grid-column: span 2;">
-                        <input type="email" name="email" class="floating-input" placeholder=" ">
-                        <label class="floating-label">Gmail ID (Optional)</label>
-                        <div class="focus-line"></div>
-                    </div>
+    .status-dot {
+        width: 6px;
+        height: 6px;
+        background: #3b82f6;
+        border-radius: 50%;
+        box-shadow: 0 0 8px rgba(59, 130, 246, 0.9);
+        animation: statusPulse 2s ease-in-out infinite;
+    }
 
-                </div>
+    @keyframes statusPulse {
+        0%, 100% { box-shadow: 0 0 6px rgba(59, 130, 246, 0.8); }
+        50% { box-shadow: 0 0 14px rgba(59, 130, 246, 1), 0 0 28px rgba(59, 130, 246, 0.25); }
+    }
 
-                <div class="form-actions" style="margin-top: 25px; text-align: center;">
-                    <button type="submit" class="primary-btn student-btn" style="max-width: 300px; margin: 0 auto; display: block;">
-                        SUBMIT REGISTRATION
-                    </button>
-                </div>
-            </form>
-            
-            <div class="form-footer" style="text-align: center; margin-top: 30px; font-size: 0.85rem; color: #94a3b8;">
-                Note: Upon submission, your record will require Faculty authentication and approval.
-            </div>
+    @keyframes fadeDown {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
 
-        </div>
+    /* ─── Main Container ─── */
+    .reg-wrapper {
+        width: 100%;
+        max-width: 1260px;
+        padding: 90px 28px 60px;
+        position: relative;
+        z-index: 2;
+        opacity: 0;
+        transform: translateY(25px);
+        animation: fadeUp 1s 0.2s cubic-bezier(.4,0,.2,1) forwards;
+        transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .reg-wrapper.exiting {
+        opacity: 0;
+        transform: scale(0.97) translateY(10px);
+    }
+
+    /* ─── Glass Registration Card ─── */
+    .reg-card {
+        background: rgba(255, 255, 255, 0.025);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-top-color: rgba(255, 255, 255, 0.1);
+        border-left-color: rgba(255, 255, 255, 0.08);
+        border-radius: 28px;
+        box-shadow:
+            0 1px 2px rgba(0,0,0,0.15),
+            0 8px 24px rgba(0,0,0,0.2),
+            0 24px 64px rgba(0,0,0,0.12),
+            inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        overflow: hidden;
+    }
+
+    /* ─── Card Header (Blue accent strip) ─── */
+    .reg-header {
+        padding: 40px 48px 32px;
+        position: relative;
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .reg-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #2563eb, #3b82f6, #60a5fa);
+    }
+
+    .header-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+    }
+
+    .level-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 12px;
+        background: rgba(59, 130, 246, 0.08);
+        border: 1px solid rgba(59, 130, 246, 0.15);
+        border-radius: 6px;
+        font-size: 0.58rem;
+        font-weight: 700;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: #60a5fa;
+    }
+
+    .level-badge .l-dot {
+        width: 5px;
+        height: 5px;
+        background: #3b82f6;
+        border-radius: 50%;
+        box-shadow: 0 0 6px rgba(59,130,246,0.8);
+    }
+
+    .step-indicator {
+        font-size: 0.6rem;
+        font-weight: 600;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.25);
+    }
+
+    .reg-title {
+        font-size: 1.6rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin: 0 0 6px 0;
+        color: #ffffff;
+    }
+
+    .reg-subtitle {
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.38);
+        margin: 0;
+        letter-spacing: 0.02em;
+    }
+
+    /* ─── Flash Messages ─── */
+    .flash-msg {
+        padding: 12px 16px;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        margin: 0 48px 0;
+        border: 1px solid transparent;
+        animation: fadeUp 0.4s ease;
+    }
+
+    .flash-msg + .flash-msg { margin-top: 8px; }
+
+    .flash-msg.error, .flash-msg.danger {
+        background: rgba(239, 68, 68, 0.07);
+        border-color: rgba(239, 68, 68, 0.12);
+        color: #fca5a5;
+    }
+
+    .flash-msg.success {
+        background: rgba(16, 185, 129, 0.07);
+        border-color: rgba(16, 185, 129, 0.12);
+        color: #6ee7b7;
+    }
+
+    .flash-msg.info, .flash-msg.warning {
+        background: rgba(59, 130, 246, 0.07);
+        border-color: rgba(59, 130, 246, 0.12);
+        color: #93c5fd;
+    }
+
+    /* ─── Form Body ─── */
+    .reg-body {
+        padding: 32px 48px 40px;
+    }
+
+    @media (max-width: 600px) {
+        .reg-header { padding: 28px 24px 24px; }
+        .reg-body { padding: 24px 24px 32px; }
+        .flash-msg { margin: 0 24px; }
+    }
+
+    /* ─── Section Groups ─── */
+    .form-section {
+        margin-bottom: 28px;
+    }
+
+    .form-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .section-label {
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.22);
+        margin-bottom: 14px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .section-label i {
+        font-size: 0.85rem;
+        color: rgba(59, 130, 246, 0.5);
+    }
+
+    /* ─── Form Grid ─── */
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 16px;
+    }
+
+    .form-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .form-row.single {
+        grid-template-columns: 1fr;
+    }
+
+    .form-row.triple {
+        grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    @media (max-width: 600px) {
+        .form-row, .form-row.triple {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* ─── Premium Input Fields ─── */
+    .field {
+        position: relative;
+    }
+
+    .field-label {
+        display: block;
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.35);
+        margin-bottom: 7px;
+    }
+
+    .field-label .optional-tag {
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        color: rgba(255,255,255,0.18);
+        text-transform: lowercase;
+        font-style: italic;
+    }
+
+    .field input, .field select {
+        width: 100%;
+        padding: 14px 16px 14px 42px;
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 12px;
+        font-size: 0.9rem;
+        font-family: 'Inter', system-ui, sans-serif;
+        color: #ffffff;
+        outline: none;
+        transition: all 400ms cubic-bezier(.4,0,.2,1);
+        box-sizing: border-box;
+    }
+
+    .field input::placeholder {
+        color: rgba(255, 255, 255, 0.2);
+        font-weight: 400;
+    }
+
+    .field input:focus {
+        border-color: rgba(59, 130, 246, 0.45);
+        background: rgba(59, 130, 246, 0.025);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.06), 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .field-icon {
+        position: absolute;
+        left: 14px;
+        bottom: 15px;
+        font-size: 1rem;
+        color: rgba(255, 255, 255, 0.2);
+        transition: color 400ms cubic-bezier(.4,0,.2,1);
+        pointer-events: none;
+    }
+
+    .field input:focus ~ .field-icon {
+        color: #60a5fa;
+    }
+
+    /* Number input arrows cleanup */
+    .field input[type="number"]::-webkit-inner-spin-button,
+    .field input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    .field input[type="number"] { -moz-appearance: textfield; }
+
+    /* ─── Divider ─── */
+    .form-divider {
+        height: 1px;
+        background: rgba(255,255,255,0.04);
+        margin: 28px 0;
+    }
+
+    /* ─── Submit Button ─── */
+    .submit-btn {
+        width: 100%;
+        padding: 16px;
+        margin-top: 8px;
+        background: linear-gradient(135deg, #2563eb, #3b82f6);
+        border: none;
+        border-radius: 14px;
+        color: #ffffff;
+        font-size: 0.8rem;
+        font-weight: 700;
+        font-family: 'Inter', system-ui, sans-serif;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        transition: all 400ms cubic-bezier(.4,0,.2,1);
+        box-shadow:
+            0 4px 16px rgba(37, 99, 235, 0.3),
+            0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow:
+            0 8px 28px rgba(37, 99, 235, 0.4),
+            0 2px 6px rgba(0,0,0,0.15);
+        background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    }
+
+    .submit-btn:active {
+        transform: translateY(0);
+        transition: transform 100ms ease;
+    }
+
+    .submit-btn::after {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%;
+        width: 100%; height: 100%;
+        background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.1) 25%, transparent 30%);
+        transition: left 600ms cubic-bezier(.4,0,.2,1);
+    }
+    .submit-btn:hover::after { left: 100%; }
+
+    /* ─── Footer Note ─── */
+    .reg-note {
+        margin-top: 24px;
+        padding: 14px 18px;
+        background: rgba(59, 130, 246, 0.04);
+        border: 1px solid rgba(59, 130, 246, 0.08);
+        border-radius: 10px;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .reg-note i {
+        font-size: 1rem;
+        color: #60a5fa;
+        flex-shrink: 0;
+        margin-top: 1px;
+    }
+
+    .reg-note p {
+        font-size: 0.78rem;
+        color: rgba(255, 255, 255, 0.4);
+        margin: 0;
+        line-height: 1.55;
+    }
+
+    /* ─── Login Link ─── */
+    .login-link {
+        text-align: center;
+        margin-top: 24px;
+        font-size: 0.82rem;
+        color: rgba(255,255,255,0.3);
+    }
+
+    .login-link a {
+        color: #60a5fa;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 300ms ease;
+    }
+    .login-link a:hover { color: #93c5fd; }
+
+    /* ─── Progress Dots (visual step indicator) ─── */
+    .progress-dots {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-bottom: 4px;
+    }
+
+    .p-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.08);
+        transition: all 400ms cubic-bezier(.4,0,.2,1);
+    }
+
+    .p-dot.active {
+        background: #3b82f6;
+        box-shadow: 0 0 8px rgba(59,130,246,0.5);
+        width: 24px;
+        border-radius: 4px;
+    }
+
+    .p-dot.done {
+        background: rgba(59,130,246,0.3);
+    }
+
+    /* ─── Animations ─── */
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(25px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+        .mouse-aura { display: none; }
+        .reg-wrapper { padding: 80px 16px 40px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+</style>
+
+<!-- Page Transition -->
+<div class="page-exit-overlay" id="pageExitOverlay"></div>
+
+<!-- Status Bar -->
+<div class="system-status-bar">
+    <div class="status-left">
+        <a href="{{ url_for('student_auth.student_login') }}" id="backLink">
+            <i class="ph ph-arrow-left"></i>
+            Back to Login
+        </a>
+    </div>
+    <div class="status-right">
+        <span class="status-dot"></span>
+        Level 01 &nbsp;·&nbsp; Registration
     </div>
 </div>
 
+<!-- Background -->
+<div class="cinematic-bg">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+</div>
+<div class="mouse-aura" id="mouseAura"></div>
+
+<!-- Main Content -->
+<div class="reg-wrapper" id="regWrapper">
+    <div class="reg-card">
+
+        <!-- Header -->
+        <div class="reg-header">
+            <div class="header-top">
+                <div class="level-badge">
+                    <span class="l-dot"></span>
+                    Level 01 · Student
+                </div>
+                <div class="step-indicator">New Account</div>
+            </div>
+            <h2 class="reg-title">Student Registration</h2>
+            <p class="reg-subtitle">Create your academic profile to get started</p>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div style="padding-top: 20px;">
+                {% for category, message in messages %}
+                    <div class="flash-msg {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Form -->
+        <div class="reg-body">
+            <form method="POST" action="{{ url_for('student_auth.student_register') }}" id="regForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <!-- Section 1: Identity -->
+                <div class="form-section">
+                    <div class="section-label">
+                        <i class="ph ph-user-circle"></i>
+                        Identity
+                    </div>
+                    <div class="form-row">
+                        <div class="field">
+                            <label class="field-label">Full Name</label>
+                            <input type="text" name="full_name" placeholder="Your full name" required>
+                            <i class="ph ph-user field-icon"></i>
+                        </div>
+                        <div class="field">
+                            <label class="field-label">Roll Number / PIN</label>
+                            <input type="text" name="pin" placeholder="e.g. 22A91A0501" required>
+                            <i class="ph ph-identification-badge field-icon"></i>
+                        </div>
+                    </div>
+                    <div class="form-row single">
+                        <div class="field">
+                            <label class="field-label">Create Password</label>
+                            <input type="password" name="password" placeholder="Minimum 6 characters" required minlength="6">
+                            <i class="ph ph-lock-key field-icon"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-divider"></div>
+
+                <!-- Section 2: Academic Details -->
+                <div class="form-section">
+                    <div class="section-label">
+                        <i class="ph ph-graduation-cap"></i>
+                        Academic Details
+                    </div>
+                    <div class="form-row triple">
+                        <div class="field">
+                            <label class="field-label">Branch</label>
+                            <input type="text" name="branch" placeholder="e.g. CSE" required>
+                            <i class="ph ph-buildings field-icon"></i>
+                        </div>
+                        <div class="field">
+                            <label class="field-label">Year</label>
+                            <input type="number" name="year" placeholder="e.g. 2" min="1" max="4" required>
+                            <i class="ph ph-calendar field-icon"></i>
+                        </div>
+                        <div class="field">
+                            <label class="field-label">Section</label>
+                            <input type="text" name="section" placeholder="e.g. A" required>
+                            <i class="ph ph-squares-four field-icon"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-divider"></div>
+
+                <!-- Section 3: Faculty Mapping -->
+                <div class="form-section">
+                    <div class="section-label">
+                        <i class="ph ph-chalkboard-teacher"></i>
+                        Faculty Assignment
+                    </div>
+                    <div class="form-row">
+                        <div class="field">
+                            <label class="field-label">Class Teacher Name</label>
+                            <input type="text" name="teacher_name" placeholder="Faculty assigned to your section" required>
+                            <i class="ph ph-user-focus field-icon"></i>
+                        </div>
+                        <div class="field">
+                            <label class="field-label">Email <span class="optional-tag">— optional</span></label>
+                            <input type="email" name="email" placeholder="your.email@example.com">
+                            <i class="ph ph-envelope-simple field-icon"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-divider"></div>
+
+                <!-- Submit -->
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    Submit Registration →
+                </button>
+
+                <!-- Note -->
+                <div class="reg-note">
+                    <i class="ph ph-info"></i>
+                    <p>Upon submission, your account will require Faculty authentication and approval before access is granted.</p>
+                </div>
+
+                <!-- Login Link -->
+                <div class="login-link">
+                    Already registered? <a href="{{ url_for('student_auth.student_login') }}">Sign in instead →</a>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+<!-- Interactive System -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const mouseAura = document.getElementById('mouseAura');
+    const overlay = document.getElementById('pageExitOverlay');
+    const wrapper = document.getElementById('regWrapper');
+    const backLink = document.getElementById('backLink');
+    const form = document.getElementById('regForm');
+
+    // Mouse aura
+    document.addEventListener('mousemove', (e) => {
+        mouseAura.style.left = e.clientX + 'px';
+        mouseAura.style.top = e.clientY + 'px';
+    });
+
+    // Back link transition
+    backLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        const href = backLink.getAttribute('href');
+        overlay.classList.add('active');
+        wrapper.classList.add('exiting');
+        setTimeout(() => { window.location.href = href; }, 400);
+    });
+
+    // Submit interaction
+    form.addEventListener('submit', () => {
+        const btn = document.getElementById('submitBtn');
+        btn.style.transform = 'scale(0.98)';
+        btn.textContent = 'Submitting...';
+    });
+
+    // Focus glow on inputs
+    document.querySelectorAll('.field input').forEach(input => {
+        input.addEventListener('focus', () => {
+            const field = input.closest('.field');
+            field.style.transform = 'translateX(2px)';
+            field.style.transition = 'transform 300ms cubic-bezier(.4,0,.2,1)';
+        });
+        input.addEventListener('blur', () => {
+            const field = input.closest('.field');
+            field.style.transform = 'translateX(0)';
+        });
+    });
+
+    // Section tracking — highlight active section label
+    const sections = document.querySelectorAll('.form-section');
+    document.querySelectorAll('.field input').forEach(input => {
+        input.addEventListener('focus', () => {
+            sections.forEach(s => {
+                s.querySelector('.section-label').style.color = 'rgba(255,255,255,0.22)';
+                const icon = s.querySelector('.section-label i');
+                if (icon) icon.style.color = 'rgba(59, 130, 246, 0.3)';
+            });
+            const parentSection = input.closest('.form-section');
+            if (parentSection) {
+                parentSection.querySelector('.section-label').style.color = 'rgba(255,255,255,0.45)';
+                const icon = parentSection.querySelector('.section-label i');
+                if (icon) icon.style.color = 'rgba(59, 130, 246, 0.8)';
+            }
+        });
+    });
+});
+</script>
 {% endblock %}

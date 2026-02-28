@@ -1,239 +1,705 @@
 {% extends "base.html" %}
 {% block content %}
+<style>
+    /* =========================================================
+       HOD ONBOARDING — LEVEL 03 · DEPT INITIALIZATION
+       Synced with system aesthetic, Red/Crimson identity
+       ========================================================= */
 
-<div class="auth-bg">
-    <div class="gradient-layer"></div>
+    body {
+        margin: 0;
+        background-color: #050505 !important;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        color: #ffffff;
+        overflow-x: hidden;
+    }
+    .bg-blobs { display: none !important; }
+
+    main {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        min-height: 100vh;
+        z-index: 1;
+    }
+
+    /* ─── Page Transition ─── */
+    .page-exit-overlay {
+        position: fixed; inset: 0; z-index: 9998;
+        background: #050505; opacity: 0; pointer-events: none;
+        transition: opacity 0.5s cubic-bezier(.4,0,.2,1);
+    }
+    .page-exit-overlay.active { opacity: 1; pointer-events: all; }
+
+    /* ─── Cinematic BG ─── */
+    .cinematic-bg {
+        position: fixed; inset: 0; z-index: -1;
+        overflow: hidden; background: #050505;
+    }
+    .cinematic-bg::before {
+        content: ""; position: fixed; inset: 0;
+        background:
+            radial-gradient(circle at 20% 15%, rgba(239,68,68,0.14), transparent 50%),
+            radial-gradient(circle at 80% 85%, rgba(185,28,28,0.08), transparent 50%);
+        pointer-events: none; z-index: 1;
+    }
+    .cinematic-bg::after {
+        content: ''; position: fixed; inset: 0; opacity: 0.025;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        pointer-events: none; z-index: 10; mix-blend-mode: overlay;
+    }
+
+    .ambient-orb {
+        position: absolute; border-radius: 50%;
+        filter: blur(140px); opacity: 0.3;
+        animation: orbFloat 18s infinite alternate ease-in-out;
+    }
+    .orb-1 { width: 55vw; height: 55vw; max-width: 650px; max-height: 650px; background: rgba(239,68,68,0.14); top: -15%; right: -8%; }
+    .orb-2 { width: 45vw; height: 45vw; max-width: 550px; max-height: 550px; background: rgba(185,28,28,0.08); bottom: -8%; left: -5%; animation-delay: -7s; }
+
+    .mouse-aura {
+        position: fixed; width: 450px; height: 450px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(239,68,68,0.04), transparent 70%);
+        filter: blur(80px); pointer-events: none; z-index: 0;
+        transform: translate(-50%, -50%);
+        transition: left 0.6s cubic-bezier(.4,0,.2,1), top 0.6s cubic-bezier(.4,0,.2,1);
+    }
+
+    @keyframes orbFloat {
+        0% { transform: translate(0,0) scale(1); }
+        50% { transform: translate(35px,-35px) scale(1.06); }
+        100% { transform: translate(-20px,30px) scale(0.96); }
+    }
+
+    /* ─── Status Bar ─── */
+    .system-status-bar {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 10px 28px;
+        background: rgba(5,5,5,0.5);
+        backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+        opacity: 0; animation: fadeDown 0.8s 0.1s cubic-bezier(.4,0,.2,1) forwards;
+    }
+    .status-left a {
+        color: rgba(255,255,255,0.45); text-decoration: none;
+        font-size: 0.72rem; font-weight: 600;
+        letter-spacing: 0.15em; text-transform: uppercase;
+        transition: color 300ms ease;
+        display: flex; align-items: center; gap: 6px;
+    }
+    .status-left a:hover { color: rgba(255,255,255,0.8); }
+    .status-right {
+        display: flex; align-items: center; gap: 8px;
+        font-size: 0.62rem; font-weight: 600;
+        letter-spacing: 0.22em; text-transform: uppercase;
+        color: rgba(255,255,255,0.4);
+    }
+    .status-dot {
+        width: 6px; height: 6px; background: #ef4444; border-radius: 50%;
+        box-shadow: 0 0 8px rgba(239,68,68,0.9);
+        animation: statusPulse 2s ease-in-out infinite;
+    }
+    @keyframes statusPulse {
+        0%,100% { box-shadow: 0 0 6px rgba(239,68,68,0.8); }
+        50% { box-shadow: 0 0 14px rgba(239,68,68,1), 0 0 28px rgba(239,68,68,0.25); }
+    }
+    @keyframes fadeDown { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:translateY(0); } }
+
+    /* ─── Main Container ─── */
+    .reg-wrapper {
+        width: 100%; max-width: 960px;
+        padding: 90px 28px 60px;
+        position: relative; z-index: 2;
+        opacity: 0; transform: translateY(25px);
+        animation: fadeUp 1s 0.2s cubic-bezier(.4,0,.2,1) forwards;
+        transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .reg-wrapper.exiting { opacity: 0; transform: scale(0.97) translateY(10px); }
+
+    /* ─── Glass Card ─── */
+    .reg-card {
+        background: rgba(255,255,255,0.025);
+        backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-top-color: rgba(255,255,255,0.1);
+        border-left-color: rgba(255,255,255,0.08);
+        border-radius: 28px;
+        box-shadow:
+            0 1px 2px rgba(0,0,0,0.15),
+            0 8px 24px rgba(0,0,0,0.2),
+            0 24px 64px rgba(0,0,0,0.12),
+            inset 0 1px 0 rgba(255,255,255,0.04);
+        overflow: hidden;
+    }
+
+    /* ─── Card Header ─── */
+    .reg-header {
+        padding: 40px 48px 32px;
+        position: relative;
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .reg-header::before {
+        content: ''; position: absolute; top: 0; left: 0; right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #b91c1c, #ef4444, #f87171);
+    }
+
+    .header-top {
+        display: flex; align-items: center; justify-content: space-between;
+        margin-bottom: 16px;
+    }
+    .level-badge {
+        display: inline-flex; align-items: center; gap: 7px;
+        padding: 5px 12px;
+        background: rgba(239,68,68,0.06);
+        border: 1px solid rgba(239,68,68,0.12);
+        border-radius: 6px;
+        font-size: 0.58rem; font-weight: 700;
+        letter-spacing: 0.3em; text-transform: uppercase;
+        color: #f87171;
+    }
+    .level-badge .l-dot {
+        width: 5px; height: 5px; background: #ef4444; border-radius: 50%;
+        box-shadow: 0 0 6px rgba(239,68,68,0.8);
+    }
+    .step-indicator {
+        font-size: 0.6rem; font-weight: 600;
+        letter-spacing: 0.2em; text-transform: uppercase;
+        color: rgba(255,255,255,0.25);
+    }
+
+    .reg-title {
+        font-size: 1.6rem; font-weight: 700;
+        letter-spacing: -0.02em; margin: 0 0 6px 0; color: #fff;
+    }
+    .reg-subtitle {
+        font-size: 0.85rem; color: rgba(255,255,255,0.38);
+        margin: 0; letter-spacing: 0.02em;
+    }
+
+    /* ─── Flash ─── */
+    .flash-msg {
+        padding: 12px 16px; border-radius: 10px;
+        font-size: 0.82rem; font-weight: 500;
+        margin: 0 48px; border: 1px solid transparent;
+        animation: fadeUp 0.4s ease;
+        display: flex; align-items: center; gap: 8px;
+    }
+    .flash-msg + .flash-msg { margin-top: 8px; }
+    .flash-msg.error, .flash-msg.danger {
+        background: rgba(239,68,68,0.07);
+        border-color: rgba(239,68,68,0.12); color: #fca5a5;
+    }
+    .flash-msg.success {
+        background: rgba(16,185,129,0.07);
+        border-color: rgba(16,185,129,0.12); color: #6ee7b7;
+    }
+
+    /* JS Error */
+    .js-error {
+        padding: 12px 16px; border-radius: 10px;
+        font-size: 0.82rem; font-weight: 500;
+        background: rgba(239,68,68,0.07);
+        border: 1px solid rgba(239,68,68,0.12);
+        color: #fca5a5;
+        display: none; align-items: center; gap: 8px;
+        margin-bottom: 20px;
+    }
+
+    /* ─── Form Body ─── */
+    .reg-body { padding: 32px 48px 40px; }
+    @media (max-width: 600px) {
+        .reg-header { padding: 28px 24px 24px; }
+        .reg-body { padding: 24px 24px 32px; }
+        .flash-msg { margin: 0 24px; }
+    }
+
+    /* ─── Sections ─── */
+    .form-section { margin-bottom: 28px; }
+    .form-section:last-child { margin-bottom: 0; }
+    .section-label {
+        font-size: 0.62rem; font-weight: 700;
+        letter-spacing: 0.3em; text-transform: uppercase;
+        color: rgba(255,255,255,0.22);
+        margin-bottom: 14px; padding-bottom: 8px;
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+        display: flex; align-items: center; gap: 8px;
+    }
+    .section-label i { font-size: 0.85rem; color: rgba(239,68,68,0.4); }
+
+    /* Grid */
+    .form-row {
+        display: grid; grid-template-columns: 1fr 1fr;
+        gap: 16px; margin-bottom: 16px;
+    }
+    .form-row:last-child { margin-bottom: 0; }
+    .form-row.single { grid-template-columns: 1fr; }
+    .form-row.triple { grid-template-columns: 1fr 1fr 1fr; }
+    @media (max-width: 600px) {
+        .form-row, .form-row.triple { grid-template-columns: 1fr; }
+    }
+
+    /* ─── Input ─── */
+    .field { position: relative; }
+    .field-label {
+        display: block; font-size: 0.68rem; font-weight: 600;
+        letter-spacing: 0.1em; text-transform: uppercase;
+        color: rgba(255,255,255,0.35); margin-bottom: 7px;
+    }
+    .field-label .optional-tag {
+        font-weight: 500; letter-spacing: 0.05em;
+        color: rgba(255,255,255,0.18); text-transform: lowercase;
+        font-style: italic;
+    }
+    .field input {
+        width: 100%; padding: 14px 16px 14px 42px;
+        background: rgba(255,255,255,0.025);
+        border: 1px solid rgba(255,255,255,0.07);
+        border-radius: 12px; font-size: 0.9rem;
+        font-family: 'Inter', system-ui, sans-serif;
+        color: #fff; outline: none;
+        transition: all 400ms cubic-bezier(.4,0,.2,1);
+        box-sizing: border-box;
+    }
+    .field input::placeholder { color: rgba(255,255,255,0.2); font-weight: 400; }
+    .field input:focus {
+        border-color: rgba(239,68,68,0.4);
+        background: rgba(239,68,68,0.02);
+        box-shadow: 0 0 0 3px rgba(239,68,68,0.05), 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .field-icon {
+        position: absolute; left: 14px; bottom: 15px;
+        font-size: 1rem; color: rgba(255,255,255,0.2);
+        transition: color 400ms cubic-bezier(.4,0,.2,1);
+        pointer-events: none;
+    }
+    .field input:focus ~ .field-icon { color: #f87171; }
+    .field input[type="number"]::-webkit-inner-spin-button,
+    .field input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none; margin: 0;
+    }
+    .field input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+
+    /* Divider */
+    .form-divider { height: 1px; background: rgba(255,255,255,0.04); margin: 28px 0; }
+
+    /* Submit */
+    .submit-btn {
+        width: 100%; padding: 16px; margin-top: 8px;
+        background: linear-gradient(135deg, #b91c1c, #dc2626);
+        border: none; border-radius: 14px; color: #fff;
+        font-size: 0.8rem; font-weight: 700;
+        font-family: 'Inter', system-ui, sans-serif;
+        letter-spacing: 0.2em; text-transform: uppercase;
+        cursor: pointer; position: relative; overflow: hidden;
+        transition: all 400ms cubic-bezier(.4,0,.2,1);
+        box-shadow: 0 4px 16px rgba(185,28,28,0.3), 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 28px rgba(185,28,28,0.4), 0 2px 6px rgba(0,0,0,0.15);
+        background: linear-gradient(135deg, #991b1b, #b91c1c);
+    }
+    .submit-btn:active { transform: translateY(0); transition: transform 100ms ease; }
+    .submit-btn::after {
+        content: ''; position: absolute; top: 0; left: -100%;
+        width: 100%; height: 100%;
+        background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.08) 25%, transparent 30%);
+        transition: left 600ms cubic-bezier(.4,0,.2,1);
+    }
+    .submit-btn:hover::after { left: 100%; }
+
+    /* ─── MODAL ─── */
+    .modal-overlay {
+        position: fixed; inset: 0; z-index: 9999;
+        background: rgba(0,0,0,0.7);
+        backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        display: flex; align-items: center; justify-content: center;
+        padding: 20px;
+        opacity: 0; pointer-events: none;
+        transition: opacity 400ms cubic-bezier(.4,0,.2,1);
+    }
+    .modal-overlay.visible { opacity: 1; pointer-events: all; }
+
+    .modal-card {
+        background: rgba(20,20,25,0.95);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 24px;
+        padding: 48px 40px;
+        max-width: 460px; width: 100%;
+        text-align: center;
+        box-shadow: 0 24px 64px rgba(0,0,0,0.4);
+        transform: scale(0.95) translateY(20px);
+        transition: transform 400ms cubic-bezier(.4,0,.2,1);
+    }
+    .modal-overlay.visible .modal-card {
+        transform: scale(1) translateY(0);
+    }
+
+    .modal-icon {
+        width: 72px; height: 72px; border-radius: 20px;
+        background: rgba(239,68,68,0.06);
+        border: 1px solid rgba(239,68,68,0.12);
+        display: flex; align-items: center; justify-content: center;
+        margin: 0 auto 24px;
+        font-size: 2rem; color: #f87171;
+    }
+
+    .modal-card h3 {
+        font-size: 1.4rem; font-weight: 700; margin: 0 0 10px 0;
+        letter-spacing: -0.01em;
+    }
+    .modal-card > p {
+        font-size: 0.85rem; color: rgba(255,255,255,0.4);
+        margin: 0 0 28px; line-height: 1.6;
+    }
+
+    .code-box {
+        background: rgba(239,68,68,0.04);
+        border: 1px solid rgba(239,68,68,0.12);
+        border-radius: 14px;
+        padding: 18px 20px;
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 14px; margin-bottom: 16px;
+    }
+    .code-box .code-val {
+        font-size: 1.4rem; font-weight: 800;
+        font-family: 'Courier New', monospace;
+        letter-spacing: 0.15em; color: #f87171;
+    }
+    .copy-btn {
+        padding: 8px 16px; background: rgba(239,68,68,0.1);
+        border: 1px solid rgba(239,68,68,0.2);
+        border-radius: 8px; color: #fca5a5;
+        font-size: 0.72rem; font-weight: 700;
+        letter-spacing: 0.1em; text-transform: uppercase;
+        cursor: pointer; font-family: 'Inter', sans-serif;
+        transition: all 300ms ease;
+    }
+    .copy-btn:hover {
+        background: rgba(239,68,68,0.15);
+        border-color: rgba(239,68,68,0.3);
+    }
+    .copy-status {
+        font-size: 0.78rem; color: #6ee7b7;
+        margin: 0 0 20px; display: none;
+    }
+    .copy-status.show { display: block; }
+
+    .modal-proceed-btn {
+        width: 100%; padding: 14px;
+        background: linear-gradient(135deg, #b91c1c, #dc2626);
+        border: none; border-radius: 12px; color: #fff;
+        font-size: 0.78rem; font-weight: 700;
+        font-family: 'Inter', sans-serif;
+        letter-spacing: 0.18em; text-transform: uppercase;
+        cursor: pointer;
+        transition: all 400ms cubic-bezier(.4,0,.2,1);
+        box-shadow: 0 4px 16px rgba(185,28,28,0.3);
+    }
+    .modal-proceed-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(185,28,28,0.4);
+    }
+
+    /* Login link */
+    .login-link {
+        text-align: center; margin-top: 24px;
+        font-size: 0.82rem; color: rgba(255,255,255,0.3);
+    }
+    .login-link a {
+        color: #f87171; text-decoration: none; font-weight: 600;
+        transition: color 300ms ease;
+    }
+    .login-link a:hover { color: #fca5a5; }
+
+    @keyframes fadeUp { from { opacity:0; transform:translateY(25px); } to { opacity:1; transform:translateY(0); } }
+    @media (max-width: 768px) { .mouse-aura { display:none; } .reg-wrapper { padding: 80px 16px 40px; } }
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+</style>
+
+<!-- Overlays -->
+<div class="page-exit-overlay" id="pageExitOverlay"></div>
+
+<!-- Status Bar -->
+<div class="system-status-bar">
+    <div class="status-left">
+        <a href="{{ url_for('auth.hod_gateway') }}" id="backLink">
+            <i class="ph ph-arrow-left"></i> HOD Gateway
+        </a>
+    </div>
+    <div class="status-right">
+        <span class="status-dot"></span>
+        Level 03 &nbsp;·&nbsp; Onboarding
+    </div>
 </div>
 
-<div class="auth-container">
+<!-- Background -->
+<div class="cinematic-bg">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+</div>
+<div class="mouse-aura" id="mouseAura"></div>
 
-    <div class="auth-card hod-theme register-layout">
+<!-- Main Content -->
+<div class="reg-wrapper" id="regWrapper">
+    <div class="reg-card">
 
-        <!-- LEFT VISUAL -->
-        <div class="auth-visual hod-visual" style="position: relative; overflow: hidden;">
-            
-            <!-- Premium HOD Red Aura -->
-            <div style="position: absolute; top: -20%; left: -20%; width: 450px; height: 450px; background: radial-gradient(circle, rgba(239,68,68,0.15), transparent 70%); filter: blur(40px); pointer-events: none;"></div>
-
-            <div style="position: relative; z-index: 2;">
-                <span class="visual-badge hod-badge" style="background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.4); color: #ef4444;">
-                    <span style="display:inline-block; width:6px; height:6px; background:#ef4444; border-radius:50%; margin-right:8px; box-shadow: 0 0 10px #ef4444;"></span>
-                    EXECUTIVE ONBOARDING
-                </span>
-
-                <h2 style="font-size: 2.8rem; margin-top: 20px;">
-                    Department <span style="background: linear-gradient(135deg, #ef4444, #fca5a5); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">Initialization</span>
-                </h2>
-
-                <p style="font-size: 1.05rem; line-height: 1.6; opacity: 0.9;">
-                    Configure your department master profile to permanently generate a secure administrative access key and establish ultimate authority.
-                </p>
-
-                <div class="mini-stat-grid" style="display: flex; gap: 15px; margin-bottom: 40px; width: 100%;">
-                    <div class="stat-box" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); padding: 16px 20px; border-radius: 14px; display: flex; flex-direction: column; align-items: flex-start; backdrop-filter: blur(10px); flex: 1; transition: all 0.3s ease;">
-                        <span style="font-size: 1.25rem; font-weight: 800; color: white; margin-bottom: 4px; display: flex; align-items: center; gap: 8px;"><i class="ph-duotone ph-key"></i> MASTER</span>
-                        <small style="font-size: 0.75rem; color: rgba(255, 255, 255, 0.6); text-transform: uppercase;">Credential Generation</small>
-                    </div>
-                    <div class="stat-box" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); padding: 16px 20px; border-radius: 14px; display: flex; flex-direction: column; align-items: flex-start; backdrop-filter: blur(10px); flex: 1; transition: all 0.3s ease;">
-                        <span style="font-size: 1.25rem; font-weight: 800; color: white; margin-bottom: 4px; display: flex; align-items: center; gap: 8px;"><i class="ph-duotone ph-buildings"></i> SINGLE</span>
-                        <small style="font-size: 0.75rem; color: rgba(255, 255, 255, 0.6); text-transform: uppercase;">Dept Authority</small>
-                    </div>
+        <!-- Header -->
+        <div class="reg-header">
+            <div class="header-top">
+                <div class="level-badge">
+                    <span class="l-dot"></span>
+                    Level 03 · Administration
                 </div>
+                <div class="step-indicator">Initialization</div>
+            </div>
+            <h2 class="reg-title">Department Setup</h2>
+            <p class="reg-subtitle">Enter official department configuration details</p>
+        </div>
 
-                <div class="visual-footer" style="padding-top: 15px; border-top: 1px solid rgba(239,68,68,0.2);">
-                    MASTER_CONFIGURATION_NODE • FMS v2.0
-                </div>
+        <!-- JS Error -->
+        <div style="padding-top: 20px;">
+            <div class="js-error" id="jsFormError">
+                <i class="ph ph-warning-octagon"></i>
+                <span id="errorText"></span>
             </div>
         </div>
 
-
-        <!-- RIGHT FORM -->
-        <div class="auth-form">
-
-            <div class="top-bar">
-                <a href="{{ url_for('auth.hod_gateway') }}" class="back-link">
-                    <i class="ph-bold ph-arrow-left"></i> Cancel
-                </a>
-            </div>
-
-            <div class="form-header">
-                <h3 style="font-size: 1.8rem;">Department Setup</h3>
-                <p>Enter official department configuration details</p>
-            </div>
-
-            <!-- JS Error Container -->
-            <div id="jsFormError" class="flash-message error hidden" style="margin-bottom: 25px; display: none;">
-                <i class="ph-bold ph-warning-octagon" style="margin-right: 5px;"></i> <span id="errorText"></span>
-            </div>
-
-            <form id="hodForm"
-                  method="POST"
-                  action="{{ url_for('auth.hod_onboarding') }}"
-                  class="register-grid">
-
+        <!-- Form -->
+        <div class="reg-body">
+            <form id="hodForm" method="POST" action="{{ url_for('auth.hod_onboarding') }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-                <div class="floating-group">
-                    <input type="text" name="first_name" class="floating-input" placeholder=" " required>
-                    <label class="floating-label" style="display: flex; align-items: center; gap: 6px;">
-                        <i class="ph-duotone ph-user-circle"></i> First Name
-                    </label>
-                    <div class="focus-line hod-focus"></div>
+                <!-- Section 1: HOD Identity -->
+                <div class="form-section">
+                    <div class="section-label">
+                        <i class="ph ph-user-circle"></i>
+                        Administrator Identity
+                    </div>
+                    <div class="form-row">
+                        <div class="field">
+                            <label class="field-label">First Name</label>
+                            <input type="text" name="first_name" placeholder="Your first name" required>
+                            <i class="ph ph-user field-icon"></i>
+                        </div>
+                        <div class="field">
+                            <label class="field-label">Last Name</label>
+                            <input type="text" name="last_name" placeholder="Your last name" required>
+                            <i class="ph ph-user field-icon"></i>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="floating-group">
-                    <input type="text" name="last_name" class="floating-input" placeholder=" " required>
-                    <label class="floating-label" style="display: flex; align-items: center; gap: 6px;">
-                        <i class="ph-duotone ph-user-circle"></i> Last Name
-                    </label>
-                    <div class="focus-line hod-focus"></div>
+                <div class="form-divider"></div>
+
+                <!-- Section 2: Department Config -->
+                <div class="form-section">
+                    <div class="section-label">
+                        <i class="ph ph-buildings"></i>
+                        Department Configuration
+                    </div>
+                    <div class="form-row single">
+                        <div class="field">
+                            <label class="field-label">Department Name</label>
+                            <input type="text" name="department" placeholder="e.g. Computer Science & Engineering" required>
+                            <i class="ph ph-buildings field-icon"></i>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="field">
+                            <label class="field-label">Academic Batch Range</label>
+                            <input type="text" name="batch_range" placeholder="e.g. 2023-2027" required>
+                            <i class="ph ph-calendar-blank field-icon"></i>
+                        </div>
+                        <div class="field">
+                            <label class="field-label">Total Sections</label>
+                            <input type="number" name="sections_count" min="1" placeholder="e.g. 4" required>
+                            <i class="ph ph-squares-four field-icon"></i>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="floating-group full-span">
-                    <input type="text" name="department" class="floating-input" placeholder=" " required>
-                    <label class="floating-label" style="display: flex; align-items: center; gap: 6px;">
-                        <i class="ph-duotone ph-buildings"></i> Department Name
-                    </label>
-                    <div class="focus-line hod-focus"></div>
+                <div class="form-divider"></div>
+
+                <!-- Section 3: Stats & Contact -->
+                <div class="form-section">
+                    <div class="section-label">
+                        <i class="ph ph-chart-bar"></i>
+                        Additional Details
+                    </div>
+                    <div class="form-row">
+                        <div class="field">
+                            <label class="field-label">Total Students <span class="optional-tag">— optional</span></label>
+                            <input type="number" name="total_students" placeholder="Approximate count">
+                            <i class="ph ph-users field-icon"></i>
+                        </div>
+                        <div class="field">
+                            <label class="field-label">Total Faculties <span class="optional-tag">— optional</span></label>
+                            <input type="number" name="total_faculties" placeholder="Approximate count">
+                            <i class="ph ph-users-three field-icon"></i>
+                        </div>
+                    </div>
+                    <div class="form-row single">
+                        <div class="field">
+                            <label class="field-label">Official Email <span class="optional-tag">— optional</span></label>
+                            <input type="email" name="email" placeholder="hod@department.edu">
+                            <i class="ph ph-envelope-simple field-icon"></i>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="floating-group">
-                    <input type="text" name="batch_range" class="floating-input" placeholder=" " required>
-                    <label class="floating-label" style="display: flex; align-items: center; gap: 6px;">
-                        <i class="ph-duotone ph-calendar-blank"></i> Academic Batch Range
-                    </label>
-                    <div class="focus-line hod-focus"></div>
-                </div>
+                <div class="form-divider"></div>
 
-                <div class="floating-group">
-                    <input type="number" name="sections_count" min="1" class="floating-input" placeholder=" " required>
-                    <label class="floating-label" style="display: flex; align-items: center; gap: 6px;">
-                        <i class="ph-duotone ph-squares-four"></i> Total Sections
-                    </label>
-                    <div class="focus-line hod-focus"></div>
-                </div>
-
-                <div class="floating-group">
-                    <input type="number" name="total_students" class="floating-input" placeholder=" ">
-                    <label class="floating-label" style="display: flex; align-items: center; gap: 6px;">
-                        <i class="ph-duotone ph-users"></i> Total Students (Optional)
-                    </label>
-                    <div class="focus-line hod-focus"></div>
-                </div>
-
-                <div class="floating-group">
-                    <input type="number" name="total_faculties" class="floating-input" placeholder=" ">
-                    <label class="floating-label" style="display: flex; align-items: center; gap: 6px;">
-                        <i class="ph-duotone ph-users-three"></i> Total Faculties (Optional)
-                    </label>
-                    <div class="focus-line hod-focus"></div>
-                </div>
-
-                <div class="floating-group full-span">
-                    <input type="email" name="email" class="floating-input" placeholder=" ">
-                    <label class="floating-label" style="display: flex; align-items: center; gap: 6px;">
-                        <i class="ph-duotone ph-envelope-simple"></i> Official Email (Optional)
-                    </label>
-                    <div class="focus-line hod-focus"></div>
-                </div>
-
-                <button type="submit"
-                        class="primary-btn hod-btn full-span">
-                    Generate Secure Access Code
-                    <i class="ph-bold ph-key"></i>
+                <!-- Submit -->
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    Generate Secure Access Code →
                 </button>
 
+                <!-- Login link -->
+                <div class="login-link">
+                    Already initialized? <a href="{{ url_for('auth.hod_login') }}">Login instead →</a>
+                </div>
             </form>
-
         </div>
 
     </div>
-
 </div>
 
-
 <!-- ACCESS CODE MODAL -->
-<div id="codeModal" class="modal-overlay hidden">
-    <div class="modal-card hod-modal">
-
-        <div class="modal-icon hod-icon">
+<div class="modal-overlay" id="codeModal">
+    <div class="modal-card">
+        <div class="modal-icon">
             <i class="ph-duotone ph-shield-check"></i>
         </div>
-
         <h3>Master Key Generated</h3>
+        <p>Copy this access code now. For security reasons, it will not be displayed again.</p>
 
-        <p>
-            Copy this access code now. For security reasons,
-            it will not be displayed again.
-        </p>
-
-        <div class="code-box hod-code">
-            <span id="animatedCode">••••••</span>
-            <button class="copy-btn hod-btn" onclick="copyCode()">
-                Copy
-            </button>
+        <div class="code-box">
+            <span class="code-val" id="animatedCode">••••••</span>
+            <button class="copy-btn" id="copyBtn" type="button">Copy</button>
         </div>
+        <p class="copy-status" id="copyStatus">✓ Code copied successfully</p>
 
-        <p id="copyStatus" class="copy-status hidden">
-            ✓ Code copied successfully
-        </p>
-
-        <button class="primary-btn hod-btn full-width"
-                onclick="goToHodLogin()">
-            Proceed to Secure Login
-            <i class="ph-bold ph-arrow-right"></i>
+        <button class="modal-proceed-btn" id="proceedBtn" type="button">
+            Proceed to Secure Login →
         </button>
-
     </div>
 </div>
 
 <script>
-// We replace the external auth.js link with the localized JS to natively handle form errors gracefully 
-// without relying on blocky browser alerts.
-const form = document.getElementById("hodForm");
-const modal = document.getElementById("codeModal");
-const codeText = document.getElementById("animatedCode");
-const jsFormError = document.getElementById("jsFormError");
-const errorText = document.getElementById("errorText");
+document.addEventListener('DOMContentLoaded', () => {
+    const mouseAura = document.getElementById('mouseAura');
+    const overlay = document.getElementById('pageExitOverlay');
+    const wrapper = document.getElementById('regWrapper');
+    const backLink = document.getElementById('backLink');
 
-form.addEventListener("submit", async function (e) {
-    e.preventDefault();
-    
-    jsFormError.style.display = "none";
-
-    const submitBtn = form.querySelector("button");
-    const originalText = submitBtn.innerHTML;
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = "Generating Master Key...";
-
-    const formData = new FormData(form);
-
-    const response = await fetch("{{ url_for('auth.hod_onboarding') }}", {
-        method: "POST",
-        body: formData
+    // Mouse aura
+    document.addEventListener('mousemove', (e) => {
+        mouseAura.style.left = e.clientX + 'px';
+        mouseAura.style.top = e.clientY + 'px';
     });
 
-    const result = await response.json();
+    // Back link
+    backLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        overlay.classList.add('active');
+        wrapper.classList.add('exiting');
+        setTimeout(() => { window.location.href = backLink.getAttribute('href'); }, 400);
+    });
 
-    if (result.status === "success") {
-        codeText.textContent = result.access_code;
-        modal.classList.remove("hidden");
-    } else {
-        errorText.textContent = result.message || "Initialization failed. Check inputs.";
-        jsFormError.style.display = "block";
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = originalText;
-    }
+    // Focus interactions
+    document.querySelectorAll('.field input').forEach(input => {
+        input.addEventListener('focus', () => {
+            input.closest('.field').style.transform = 'translateX(2px)';
+            input.closest('.field').style.transition = 'transform 300ms cubic-bezier(.4,0,.2,1)';
+        });
+        input.addEventListener('blur', () => {
+            input.closest('.field').style.transform = 'translateX(0)';
+        });
+    });
+
+    // Section tracking
+    const sections = document.querySelectorAll('.form-section');
+    document.querySelectorAll('.field input').forEach(input => {
+        input.addEventListener('focus', () => {
+            sections.forEach(s => {
+                s.querySelector('.section-label').style.color = 'rgba(255,255,255,0.22)';
+                const icon = s.querySelector('.section-label i');
+                if (icon) icon.style.color = 'rgba(239,68,68,0.3)';
+            });
+            const ps = input.closest('.form-section');
+            if (ps) {
+                ps.querySelector('.section-label').style.color = 'rgba(255,255,255,0.45)';
+                const icon = ps.querySelector('.section-label i');
+                if (icon) icon.style.color = 'rgba(239,68,68,0.8)';
+            }
+        });
+    });
+
+    // Form submission (AJAX)
+    const form = document.getElementById('hodForm');
+    const modal = document.getElementById('codeModal');
+    const codeText = document.getElementById('animatedCode');
+    const jsFormError = document.getElementById('jsFormError');
+    const errorText = document.getElementById('errorText');
+
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        jsFormError.style.display = 'none';
+
+        const submitBtn = document.getElementById('submitBtn');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Generating Master Key...';
+
+        const formData = new FormData(form);
+
+        try {
+            const response = await fetch("{{ url_for('auth.hod_onboarding') }}", {
+                method: 'POST',
+                body: formData
+            });
+            const result = await response.json();
+
+            if (result.status === 'success') {
+                codeText.textContent = result.access_code;
+                modal.classList.add('visible');
+            } else {
+                errorText.textContent = result.message || 'Initialization failed. Check inputs.';
+                jsFormError.style.display = 'flex';
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        } catch (err) {
+            errorText.textContent = 'Network error. Please try again.';
+            jsFormError.style.display = 'flex';
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        }
+    });
+
+    // Copy code
+    document.getElementById('copyBtn').addEventListener('click', () => {
+        navigator.clipboard.writeText(codeText.textContent);
+        document.getElementById('copyStatus').classList.add('show');
+    });
+
+    // Proceed to login
+    document.getElementById('proceedBtn').addEventListener('click', () => {
+        overlay.classList.add('active');
+        modal.style.opacity = '0';
+        modal.style.transition = 'opacity 300ms ease';
+        setTimeout(() => {
+            window.location.href = "{{ url_for('auth.hod_login') }}";
+        }, 400);
+    });
 });
-
-function copyCode() {
-    navigator.clipboard.writeText(codeText.textContent);
-    document.getElementById("copyStatus").classList.remove("hidden");
-}
-
-function goToHodLogin() {
-    window.location.href = "{{ url_for('auth.hod_login') }}";
-}
 </script>
-
 {% endblock %}

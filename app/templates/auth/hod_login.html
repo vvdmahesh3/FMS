@@ -1,122 +1,585 @@
 {% extends "base.html" %}
 {% block content %}
+<style>
+    /* =========================================================
+       HOD LOGIN — LEVEL 03 · SECURE AUTH
+       Synced: Same glass, depth, motion as entire system
+       Identity: Red/Crimson (#ef4444) · Administration
+       ========================================================= */
 
-<div class="auth-bg">
-    <div class="gradient-layer"></div>
+    body {
+        margin: 0;
+        background-color: #050505 !important;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        color: #ffffff;
+        overflow-x: hidden;
+    }
+    .bg-blobs { display: none !important; }
+
+    main {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        z-index: 1;
+    }
+
+    /* ─── Page Transition ─── */
+    .page-exit-overlay {
+        position: fixed; inset: 0; z-index: 9999;
+        background: #050505; opacity: 0; pointer-events: none;
+        transition: opacity 0.5s cubic-bezier(.4,0,.2,1);
+    }
+    .page-exit-overlay.active { opacity: 1; pointer-events: all; }
+
+    /* ─── Cinematic BG ─── */
+    .cinematic-bg {
+        position: fixed; inset: 0; z-index: -1;
+        overflow: hidden; background: #050505;
+    }
+    .cinematic-bg::before {
+        content: ""; position: fixed; inset: 0;
+        background:
+            radial-gradient(circle at 25% 25%, rgba(239,68,68,0.14), transparent 50%),
+            radial-gradient(circle at 75% 75%, rgba(185,28,28,0.08), transparent 50%);
+        pointer-events: none; z-index: 1;
+    }
+    .cinematic-bg::after {
+        content: ''; position: fixed; inset: 0; opacity: 0.025;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        pointer-events: none; z-index: 10; mix-blend-mode: overlay;
+    }
+
+    .ambient-orb {
+        position: absolute; border-radius: 50%;
+        filter: blur(140px); opacity: 0.3;
+        animation: orbFloat 18s infinite alternate ease-in-out;
+        will-change: transform;
+    }
+    .orb-1 { width: 55vw; height: 55vw; max-width: 650px; max-height: 650px; background: rgba(239,68,68,0.16); top: -15%; right: -8%; }
+    .orb-2 { width: 45vw; height: 45vw; max-width: 550px; max-height: 550px; background: rgba(185,28,28,0.1); bottom: -8%; left: -5%; animation-delay: -7s; }
+
+    .mouse-aura {
+        position: fixed; width: 500px; height: 500px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(239,68,68,0.05), transparent 70%);
+        filter: blur(80px); pointer-events: none; z-index: 0;
+        transform: translate(-50%, -50%);
+        transition: left 0.6s cubic-bezier(.4,0,.2,1), top 0.6s cubic-bezier(.4,0,.2,1);
+        will-change: left, top;
+    }
+
+    @keyframes orbFloat {
+        0% { transform: translate(0,0) scale(1); }
+        50% { transform: translate(35px,-35px) scale(1.06); }
+        100% { transform: translate(-20px,30px) scale(0.96); }
+    }
+
+    /* ─── Status Bar ─── */
+    .system-status-bar {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 10px 28px;
+        background: rgba(5,5,5,0.5);
+        backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+        opacity: 0; animation: fadeDown 0.8s 0.1s cubic-bezier(.4,0,.2,1) forwards;
+    }
+    .status-left a {
+        color: rgba(255,255,255,0.45); text-decoration: none;
+        font-size: 0.72rem; font-weight: 600;
+        letter-spacing: 0.15em; text-transform: uppercase;
+        transition: color 300ms ease;
+        display: flex; align-items: center; gap: 6px;
+    }
+    .status-left a:hover { color: rgba(255,255,255,0.8); }
+    .status-right {
+        display: flex; align-items: center; gap: 8px;
+        font-size: 0.62rem; font-weight: 600;
+        letter-spacing: 0.22em; text-transform: uppercase;
+        color: rgba(255,255,255,0.4);
+    }
+    .status-dot {
+        width: 6px; height: 6px; background: #ef4444; border-radius: 50%;
+        box-shadow: 0 0 8px rgba(239,68,68,0.9);
+        animation: statusPulse 2s ease-in-out infinite;
+    }
+    @keyframes statusPulse {
+        0%,100% { box-shadow: 0 0 6px rgba(239,68,68,0.8); }
+        50% { box-shadow: 0 0 14px rgba(239,68,68,1), 0 0 28px rgba(239,68,68,0.25); }
+    }
+    @keyframes fadeDown {
+        from { opacity:0; transform:translateY(-10px); }
+        to { opacity:1; transform:translateY(0); }
+    }
+
+    /* ─── Auth Wrapper ─── */
+    .auth-wrapper {
+        display: flex; align-items: center; justify-content: center;
+        width: 100%; max-width: 1100px;
+        padding: 100px 28px 60px;
+        position: relative; z-index: 2; gap: 0;
+        opacity: 0; transform: translateY(30px);
+        animation: fadeUp 1s 0.2s cubic-bezier(.4,0,.2,1) forwards;
+        transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .auth-wrapper.exiting {
+        opacity: 0; transform: scale(0.97) translateY(10px);
+    }
+
+    /* ─── Glass Card (Split) ─── */
+    .auth-glass-card {
+        display: grid; grid-template-columns: 1fr 1fr;
+        width: 100%; border-radius: 28px; overflow: hidden;
+        background: rgba(255,255,255,0.025);
+        backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-top-color: rgba(255,255,255,0.1);
+        border-left-color: rgba(255,255,255,0.08);
+        box-shadow:
+            0 1px 2px rgba(0,0,0,0.15),
+            0 8px 24px rgba(0,0,0,0.2),
+            0 24px 64px rgba(0,0,0,0.15),
+            inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+    @media (max-width: 900px) {
+        .auth-glass-card { grid-template-columns: 1fr; max-width: 480px; }
+        .auth-visual-panel { display: none; }
+        .auth-wrapper { padding: 80px 20px 40px; }
+    }
+
+    /* ─── Left Visual Panel (Red Identity) ─── */
+    .auth-visual-panel {
+        position: relative; padding: 60px 50px;
+        background: linear-gradient(160deg, #7f1d1d 0%, #b91c1c 40%, #dc2626 100%);
+        display: flex; flex-direction: column;
+        justify-content: space-between; overflow: hidden;
+    }
+    .auth-visual-panel::before {
+        content: ''; position: absolute;
+        top: -50%; right: -30%; width: 400px; height: 400px;
+        background: radial-gradient(circle, rgba(248,113,113,0.2), transparent 70%);
+        filter: blur(60px); pointer-events: none;
+        animation: visualOrb 12s ease-in-out infinite alternate;
+    }
+    .auth-visual-panel::after {
+        content: ''; position: absolute;
+        bottom: -30%; left: -20%; width: 300px; height: 300px;
+        background: radial-gradient(circle, rgba(185,28,28,0.3), transparent 70%);
+        filter: blur(60px); pointer-events: none;
+    }
+    @keyframes visualOrb {
+        0% { transform: translate(0,0) scale(1); }
+        100% { transform: translate(-40px,60px) scale(1.15); }
+    }
+
+    .visual-content {
+        position: relative; z-index: 2;
+        display: flex; flex-direction: column; height: 100%;
+    }
+
+    /* Level badge */
+    .level-badge {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 6px 14px;
+        background: rgba(255,255,255,0.1);
+        border: 1px solid rgba(255,255,255,0.15);
+        border-radius: 6px;
+        font-size: 0.62rem; font-weight: 700;
+        letter-spacing: 0.3em; text-transform: uppercase;
+        color: rgba(255,255,255,0.85);
+        width: fit-content; margin-bottom: 40px;
+    }
+    .level-badge .level-dot {
+        width: 5px; height: 5px; background: #fca5a5; border-radius: 50%;
+        box-shadow: 0 0 8px rgba(252,165,165,0.8);
+    }
+
+    .visual-title {
+        font-size: 2.2rem; font-weight: 300;
+        color: rgba(255,255,255,0.95); line-height: 1.2;
+        margin: 0 0 20px 0;
+    }
+    .visual-title strong { font-weight: 700; color: #fecaca; }
+
+    /* Animated scene */
+    .visual-scene {
+        flex: 1; display: flex; align-items: center; justify-content: center;
+        position: relative; margin: 20px 0; min-height: 180px;
+    }
+
+    .shield-container {
+        position: relative; width: 110px; height: 110px;
+        display: flex; align-items: center; justify-content: center;
+    }
+    .shield-icon {
+        font-size: 2.8rem; color: rgba(255,255,255,0.85); z-index: 3;
+        filter: drop-shadow(0 4px 12px rgba(252,165,165,0.3));
+        animation: shieldPulse 3s ease-in-out infinite;
+    }
+    @keyframes shieldPulse {
+        0%,100% { transform: scale(1); filter: drop-shadow(0 4px 12px rgba(252,165,165,0.3)); }
+        50% { transform: scale(1.05); filter: drop-shadow(0 6px 20px rgba(252,165,165,0.5)); }
+    }
+
+    .orbit-ring {
+        position: absolute; border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 50%; animation: orbitSpin linear infinite;
+    }
+    .orbit-ring-1 { width: 140px; height: 140px; animation-duration: 10s; }
+    .orbit-ring-2 { width: 190px; height: 190px; animation-duration: 16s; animation-direction: reverse; border-style: dashed; border-color: rgba(255,255,255,0.04); }
+    .orbit-ring-3 { width: 240px; height: 240px; animation-duration: 22s; border-color: rgba(255,255,255,0.03); }
+    .orbit-dot {
+        position: absolute; width: 5px; height: 5px;
+        background: #fca5a5; border-radius: 50%;
+        box-shadow: 0 0 8px rgba(252,165,165,0.6);
+        top: -3px; left: 50%; transform: translateX(-50%);
+    }
+    @keyframes orbitSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .float-shape { position: absolute; opacity: 0.15; pointer-events: none; }
+    .shape-c { width: 10px; height: 10px; border: 2px solid #fca5a5; border-radius: 50%; top: 12%; right: 15%; animation: floatA 6s ease-in-out infinite; }
+    .shape-s { width: 8px; height: 8px; border: 2px solid #f87171; bottom: 18%; left: 12%; animation: floatB 7s ease-in-out infinite; transform: rotate(45deg); }
+    .shape-d { width: 4px; height: 4px; background: #fca5a5; border-radius: 50%; top: 35%; right: 10%; animation: floatA 5s 1s ease-in-out infinite; opacity: 0.2; }
+    @keyframes floatA { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-8px,-12px); } }
+    @keyframes floatB { 0%,100% { transform: translate(0,0) rotate(45deg); } 50% { transform: translate(10px,-8px) rotate(90deg); } }
+
+    /* Feature pills */
+    .feature-pills { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+    .feature-pill {
+        display: flex; align-items: center; gap: 10px;
+        padding: 10px 14px;
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 10px;
+        transition: all 400ms cubic-bezier(.4,0,.2,1);
+        cursor: default;
+    }
+    .feature-pill:hover {
+        background: rgba(255,255,255,0.1);
+        border-color: rgba(255,255,255,0.15);
+        transform: translateX(4px);
+    }
+    .feature-pill i { font-size: 1rem; color: #fca5a5; flex-shrink: 0; }
+    .feature-pill span { font-size: 0.72rem; font-weight: 500; color: rgba(255,255,255,0.65); letter-spacing: 0.03em; }
+
+    .visual-footer-text {
+        margin-top: 20px; font-size: 0.68rem;
+        color: rgba(255,255,255,0.3);
+        letter-spacing: 0.15em; text-transform: uppercase;
+    }
+
+    /* ─── Right Form Panel ─── */
+    .auth-form-panel {
+        padding: 55px 50px;
+        background: rgba(10,10,15,0.8);
+        display: flex; flex-direction: column;
+        justify-content: center; position: relative;
+    }
+    @media (max-width: 900px) { .auth-form-panel { padding: 40px 28px; } }
+
+    .form-heading { margin-bottom: 36px; }
+    .form-heading h2 {
+        font-size: 1.8rem; font-weight: 700;
+        letter-spacing: -0.02em; margin: 0 0 8px 0; color: #fff;
+    }
+    .form-heading p {
+        font-size: 0.88rem; color: rgba(255,255,255,0.4);
+        margin: 0; letter-spacing: 0.02em;
+    }
+
+    /* Flash */
+    .flash-message {
+        padding: 12px 16px; border-radius: 10px;
+        font-size: 0.82rem; font-weight: 500;
+        margin-bottom: 20px; border: 1px solid transparent;
+        animation: fadeUp 0.4s ease;
+        display: flex; align-items: center; gap: 8px;
+    }
+    .flash-message.error, .flash-message.danger {
+        background: rgba(239,68,68,0.08);
+        border-color: rgba(239,68,68,0.15); color: #fca5a5;
+    }
+    .flash-message.success {
+        background: rgba(16,185,129,0.08);
+        border-color: rgba(16,185,129,0.15); color: #6ee7b7;
+    }
+    .flash-message.info, .flash-message.warning {
+        background: rgba(239,68,68,0.06);
+        border-color: rgba(239,68,68,0.12); color: #fca5a5;
+    }
+
+    /* ─── Input ─── */
+    .input-field { position: relative; margin-bottom: 22px; }
+    .input-field input {
+        width: 100%; padding: 16px 18px 16px 48px;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 14px; font-size: 0.95rem;
+        font-family: 'Inter', system-ui, sans-serif;
+        color: #fff; outline: none;
+        transition: all 400ms cubic-bezier(.4,0,.2,1);
+        box-sizing: border-box;
+    }
+    .input-field input::placeholder { color: rgba(255,255,255,0.25); font-weight: 400; }
+    .input-field input:focus {
+        border-color: rgba(239,68,68,0.45);
+        background: rgba(239,68,68,0.03);
+        box-shadow: 0 0 0 3px rgba(239,68,68,0.06), 0 4px 16px rgba(0,0,0,0.15);
+    }
+    .input-icon {
+        position: absolute; left: 16px; top: 50%;
+        transform: translateY(-50%); font-size: 1.1rem;
+        color: rgba(255,255,255,0.25);
+        transition: color 400ms cubic-bezier(.4,0,.2,1);
+        pointer-events: none;
+    }
+    .input-field input:focus ~ .input-icon { color: #f87171; }
+    .input-label {
+        display: block; font-size: 0.72rem; font-weight: 600;
+        letter-spacing: 0.12em; text-transform: uppercase;
+        color: rgba(255,255,255,0.4); margin-bottom: 8px;
+    }
+
+    /* Security note */
+    .security-note {
+        padding: 12px 16px; border-radius: 10px;
+        background: rgba(239,68,68,0.04);
+        border: 1px solid rgba(239,68,68,0.08);
+        display: flex; align-items: flex-start; gap: 10px;
+        margin-bottom: 20px;
+    }
+    .security-note i { font-size: 1rem; color: #f87171; flex-shrink: 0; margin-top: 1px; }
+    .security-note p {
+        font-size: 0.78rem; color: rgba(255,255,255,0.4);
+        margin: 0; line-height: 1.5;
+    }
+    .security-note strong { color: #fca5a5; }
+
+    /* ─── Submit Button ─── */
+    .submit-btn {
+        width: 100%; padding: 16px; margin-top: 4px;
+        background: linear-gradient(135deg, #b91c1c, #dc2626);
+        border: none; border-radius: 14px; color: #fff;
+        font-size: 0.82rem; font-weight: 700;
+        font-family: 'Inter', system-ui, sans-serif;
+        letter-spacing: 0.2em; text-transform: uppercase;
+        cursor: pointer; position: relative; overflow: hidden;
+        transition: all 400ms cubic-bezier(.4,0,.2,1);
+        box-shadow: 0 4px 16px rgba(185,28,28,0.3), 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 28px rgba(185,28,28,0.4), 0 2px 6px rgba(0,0,0,0.15);
+        background: linear-gradient(135deg, #991b1b, #b91c1c);
+    }
+    .submit-btn:active { transform: translateY(0); transition: transform 100ms ease; }
+    .submit-btn::after {
+        content: ''; position: absolute; top: 0; left: -100%;
+        width: 100%; height: 100%;
+        background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.08) 25%, transparent 30%);
+        transition: left 600ms cubic-bezier(.4,0,.2,1);
+    }
+    .submit-btn:hover::after { left: 100%; }
+
+    /* ─── Divider ─── */
+    .auth-divider { display: flex; align-items: center; gap: 14px; margin: 24px 0; }
+    .auth-divider::before, .auth-divider::after {
+        content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.06);
+    }
+    .auth-divider span {
+        font-size: 0.62rem; font-weight: 600;
+        letter-spacing: 0.25em; text-transform: uppercase;
+        color: rgba(255,255,255,0.2);
+    }
+
+    /* ─── Footer ─── */
+    .form-links { margin-top: 28px; text-align: center; }
+    .form-links p { font-size: 0.82rem; color: rgba(255,255,255,0.35); margin: 0; line-height: 1.7; }
+    .form-links a {
+        color: #f87171; text-decoration: none; font-weight: 600;
+        font-size: 0.8rem; letter-spacing: 0.05em;
+        transition: color 300ms ease;
+    }
+    .form-links a:hover { color: #fca5a5; }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(25px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 768px) { .mouse-aura { display: none; } .ambient-orb { opacity: 0.2; } }
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+</style>
+
+<!-- Overlays -->
+<div class="page-exit-overlay" id="pageExitOverlay"></div>
+
+<!-- Status Bar -->
+<div class="system-status-bar">
+    <div class="status-left">
+        <a href="{{ url_for('auth.hod_gateway') }}" id="backLink">
+            <i class="ph ph-arrow-left"></i> HOD Gateway
+        </a>
+    </div>
+    <div class="status-right">
+        <span class="status-dot"></span>
+        Level 03 &nbsp;·&nbsp; Secure Auth
+    </div>
 </div>
 
-<div class="auth-container">
+<!-- Background -->
+<div class="cinematic-bg">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+</div>
+<div class="mouse-aura" id="mouseAura"></div>
 
-    <div class="auth-card hod-theme">
+<!-- Main Interface -->
+<div class="auth-wrapper" id="authWrapper">
+    <div class="auth-glass-card">
 
-        <!-- LEFT VISUAL PANEL -->
-        <div class="auth-visual hod-visual" style="position: relative; overflow: hidden;">
-            
-            <!-- Premium HOD Red Aura -->
-            <div style="position: absolute; top: -30%; left: -20%; width: 450px; height: 450px; background: radial-gradient(circle, rgba(239,68,68,0.15), transparent 70%); filter: blur(40px); pointer-events: none;"></div>
-
-            <div style="position: relative; z-index: 2;">
-                <span class="visual-badge hod-badge" style="background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.4); color: #ef4444;">
-                    <span style="display:inline-block; width:6px; height:6px; background:#ef4444; border-radius:50%; margin-right:8px; box-shadow: 0 0 10px #ef4444;"></span>
-                    HOD TERMINAL
-                </span>
-
-                <h2 style="font-size: 2.8rem; margin-top: 20px;">
-                    Department <span style="background: linear-gradient(135deg, #ef4444, #fca5a5); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">Command</span>
-                </h2>
-
-                <p style="font-size: 1.05rem; line-height: 1.6; opacity: 0.9;">
-                    Authorized personnel only. Use your secure department access code to unlock administrative tools and approve operations.
-                </p>
-
-                <div class="security-indicator" style="display: flex; align-items: center; gap: 12px; margin-bottom: 40px; background: rgba(0,0,0,0.2); padding: 12px 18px; border-radius: 12px; border: 1px solid rgba(239,68,68,0.2); width: fit-content;">
-                    <div style="width: 10px; height: 10px; background: #ef4444; border-radius: 50%; box-shadow: 0 0 15px #ef4444; animation: pulse 1.5s infinite;"></div>
-                    <span style="font-size: 0.9rem; font-weight: 600; color: #fca5a5; letter-spacing: 0.5px;">SECURE ENCRYPTION ACTIVE</span>
+        <!-- Left Visual Panel -->
+        <div class="auth-visual-panel">
+            <div class="visual-content">
+                <div class="level-badge">
+                    <span class="level-dot"></span>
+                    Level 03 · Administration
                 </div>
 
-                <div class="visual-footer" style="padding-top: 15px; border-top: 1px solid rgba(239,68,68,0.2);">
-                    NETWORK: INTERNAL • ACCESS: RESTRICTED
+                <h2 class="visual-title">
+                    Department <strong>Command</strong>
+                </h2>
+
+                <!-- Animated Scene -->
+                <div class="visual-scene">
+                    <div class="float-shape shape-c"></div>
+                    <div class="float-shape shape-s"></div>
+                    <div class="float-shape shape-d"></div>
+
+                    <div class="shield-container">
+                        <i class="ph-duotone ph-shield-check shield-icon"></i>
+                        <div class="orbit-ring orbit-ring-1">
+                            <div class="orbit-dot"></div>
+                        </div>
+                        <div class="orbit-ring orbit-ring-2"></div>
+                        <div class="orbit-ring orbit-ring-3">
+                            <div class="orbit-dot"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feature Pills -->
+                <div class="feature-pills">
+                    <div class="feature-pill">
+                        <i class="ph ph-users-three"></i>
+                        <span>Faculty & student oversight</span>
+                    </div>
+                    <div class="feature-pill">
+                        <i class="ph ph-chart-bar"></i>
+                        <span>Department analytics & reports</span>
+                    </div>
+                    <div class="feature-pill">
+                        <i class="ph ph-shield-check"></i>
+                        <span>Master access encryption</span>
+                    </div>
+                </div>
+
+                <div class="visual-footer-text">
+                    Network: Internal · Access: Restricted
                 </div>
             </div>
         </div>
 
-
-        <!-- RIGHT FORM PANEL -->
-        <div class="auth-form">
-
-            <div class="top-bar">
-                <a href="{{ url_for('auth.hod_gateway') }}" class="back-link">
-                    <i class="ph-bold ph-arrow-left"></i> Gateway
-                </a>
-
-                <span class="system-status hod-status">
-                    AUTH REQUIRED
-                </span>
+        <!-- Right Form Panel -->
+        <div class="auth-form-panel">
+            <div class="form-heading">
+                <h2>Unlock Dashboard</h2>
+                <p>Verify your departmental master key</p>
             </div>
 
-            <div class="form-header">
-                <h3>Unlock Dashboard</h3>
-                <p>Verify departmental master key</p>
-            </div>
-
-            <!-- FLASH MESSAGES -->
+            <!-- Flash Messages -->
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% if messages %}
-                    <div class="flash-wrapper">
-                        {% for category, message in messages %}
-                            <div class="flash-message {{ category }}">
-                                <i class="ph-bold ph-warning-octagon"></i> {{ message }}
-                            </div>
-                        {% endfor %}
-                    </div>
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">
+                            <i class="ph ph-warning-octagon"></i> {{ message }}
+                        </div>
+                    {% endfor %}
                 {% endif %}
             {% endwith %}
 
-            <form method="POST"
-                  action="{{ url_for('auth.hod_login') }}">
-
+            <form method="POST" action="{{ url_for('auth.hod_login') }}" id="loginForm">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-                <div class="floating-group">
-                    <input type="password"
-                           name="access_code"
-                           class="floating-input"
-                           placeholder=" "
-                           required
-                           autocomplete="off">
-                    <label class="floating-label" style="display: flex; align-items: center; gap: 8px;">
-                        <i class="ph-duotone ph-key"></i> Enter Master Access Code
-                    </label>
-                    <div class="focus-line hod-focus"></div>
+                <div class="input-field">
+                    <label class="input-label">Master Access Code</label>
+                    <input type="password" name="access_code" placeholder="Enter your department key" required autocomplete="off">
+                    <i class="ph ph-key input-icon" style="top: calc(50% + 12px);"></i>
                 </div>
 
                 <div class="security-note">
-                    <strong>Security Alert:</strong>
-                    Codes are case-sensitive and department-specific.
+                    <i class="ph ph-warning"></i>
+                    <p><strong>Security:</strong> Codes are case-sensitive and department-specific. Unauthorized attempts are logged.</p>
                 </div>
 
-                <button type="submit"
-                        class="primary-btn hod-btn">
-                    Access Dashboard
-                    <i class="ph-bold ph-shield-check"></i>
+                <button type="submit" class="submit-btn">
+                    Access Dashboard →
                 </button>
-
             </form>
 
-            <div class="form-footer" style="padding-top: 20px; text-align: center;">
+            <div class="auth-divider"><span>or</span></div>
+
+            <div class="form-links">
                 <p>
-                    Lost your master code?
-                    <a href="{{ url_for('auth.hod_onboarding') }}"
-                       class="highlight-link hod-link" style="color: #ef4444; border-bottom: 1px dashed #ef4444;">
-                        Re-initialize Setup
-                    </a>
+                    Lost your master code?<br>
+                    <a href="{{ url_for('auth.hod_onboarding') }}">Re-initialize Setup →</a>
                 </p>
             </div>
-
         </div>
 
     </div>
-
 </div>
 
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const mouseAura = document.getElementById('mouseAura');
+    const overlay = document.getElementById('pageExitOverlay');
+    const wrapper = document.getElementById('authWrapper');
+    const backLink = document.getElementById('backLink');
+
+    document.addEventListener('mousemove', (e) => {
+        mouseAura.style.left = e.clientX + 'px';
+        mouseAura.style.top = e.clientY + 'px';
+    });
+
+    backLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        const href = backLink.getAttribute('href');
+        overlay.classList.add('active');
+        wrapper.classList.add('exiting');
+        setTimeout(() => { window.location.href = href; }, 400);
+    });
+
+    const form = document.getElementById('loginForm');
+    form.addEventListener('submit', () => {
+        const btn = form.querySelector('.submit-btn');
+        btn.style.transform = 'scale(0.98)';
+        btn.textContent = 'Authenticating...';
+    });
+
+    document.querySelectorAll('.input-field input').forEach(input => {
+        input.addEventListener('focus', () => {
+            input.closest('.input-field').style.transform = 'translateX(2px)';
+            input.closest('.input-field').style.transition = 'transform 300ms cubic-bezier(.4,0,.2,1)';
+        });
+        input.addEventListener('blur', () => {
+            input.closest('.input-field').style.transform = 'translateX(0)';
+        });
+    });
+});
+</script>
 {% endblock %}

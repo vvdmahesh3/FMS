@@ -1,94 +1,964 @@
 {% extends "base.html" %}
 
 {% block content %}
+<style>
+    /* =========================================================
+       STUDENT LOGIN — LEVEL 01 · PREMIUM AUTH INTERFACE
+       Synced with Role Select: Same depth, same motion, same glass
+       Identity: Blue (#3b82f6) · Student Authority Level
+       ========================================================= */
 
-<div class="auth-bg">
-    <div class="gradient-layer"></div>
+    /* ─── Reset & Base ─── */
+    body {
+        margin: 0;
+        background-color: #050505 !important;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        color: #ffffff;
+        overflow-x: hidden;
+    }
+
+    .bg-blobs { display: none !important; }
+
+    main {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        z-index: 1;
+    }
+
+    /* ─── Page Exit Transition ─── */
+    .page-exit-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: #050505;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.5s cubic-bezier(.4,0,.2,1);
+    }
+    .page-exit-overlay.active {
+        opacity: 1;
+        pointer-events: all;
+    }
+
+    /* ─── Cinematic Background (Synced with role_select) ─── */
+    .cinematic-bg {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        overflow: hidden;
+        background: #050505;
+    }
+
+    .cinematic-bg::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background:
+            radial-gradient(circle at 25% 25%, rgba(59,130,246,0.18), transparent 50%),
+            radial-gradient(circle at 75% 75%, rgba(59,130,246,0.08), transparent 50%),
+            radial-gradient(circle at 50% 50%, rgba(16,185,129,0.03), transparent 60%);
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .cinematic-bg::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        opacity: 0.03;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 10;
+        mix-blend-mode: overlay;
+        animation: noiseShift 8s steps(4) infinite;
+    }
+
+    @keyframes noiseShift {
+        0% { transform: translate(0, 0); }
+        25% { transform: translate(-2px, 1px); }
+        50% { transform: translate(1px, -1px); }
+        75% { transform: translate(-1px, -2px); }
+        100% { transform: translate(0, 0); }
+    }
+
+    .ambient-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(140px);
+        opacity: 0.35;
+        animation: orbFloat 18s infinite alternate ease-in-out;
+        will-change: transform;
+    }
+
+    /* Student identity: Blue-dominant orbs */
+    .orb-1 { width: 60vw; height: 60vw; max-width: 700px; max-height: 700px; background: rgba(59, 130, 246, 0.2); top: -15%; left: -10%; }
+    .orb-2 { width: 50vw; height: 50vw; max-width: 600px; max-height: 600px; background: rgba(37, 99, 235, 0.12); bottom: -10%; right: -5%; animation-delay: -6s; }
+
+    .mouse-aura {
+        position: fixed;
+        width: 500px;
+        height: 500px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(59,130,246,0.06), rgba(96,165,250,0.03), transparent 70%);
+        filter: blur(80px);
+        pointer-events: none;
+        z-index: 0;
+        transform: translate(-50%, -50%);
+        transition: left 0.6s cubic-bezier(.4,0,.2,1), top 0.6s cubic-bezier(.4,0,.2,1);
+        will-change: left, top;
+    }
+
+    @keyframes orbFloat {
+        0% { transform: translate(0, 0) scale(1); }
+        50% { transform: translate(40px, -40px) scale(1.08); }
+        100% { transform: translate(-25px, 35px) scale(0.96); }
+    }
+
+    /* ─── System Status Bar ─── */
+    .system-status-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 28px;
+        background: rgba(5, 5, 5, 0.5);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+        opacity: 0;
+        animation: fadeDown 0.8s 0.1s cubic-bezier(.4,0,.2,1) forwards;
+    }
+
+    .status-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .status-left a {
+        color: rgba(255,255,255,0.45);
+        text-decoration: none;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        transition: color 300ms ease;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .status-left a:hover {
+        color: rgba(255,255,255,0.8);
+    }
+
+    .status-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.62rem;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.4);
+    }
+
+    .status-dot {
+        width: 6px;
+        height: 6px;
+        background: #3b82f6;
+        border-radius: 50%;
+        box-shadow: 0 0 8px rgba(59, 130, 246, 0.9);
+        animation: statusPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes statusPulse {
+        0%, 100% { box-shadow: 0 0 6px rgba(59, 130, 246, 0.8); }
+        50% { box-shadow: 0 0 14px rgba(59, 130, 246, 1), 0 0 28px rgba(59, 130, 246, 0.25); }
+    }
+
+    @keyframes fadeDown {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── Main Auth Container ─── */
+    .auth-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        max-width: 1100px;
+        padding: 100px 28px 60px;
+        position: relative;
+        z-index: 2;
+        gap: 0;
+        opacity: 0;
+        transform: translateY(30px);
+        animation: fadeUp 1s 0.2s cubic-bezier(.4,0,.2,1) forwards;
+    }
+
+    /* ─── Glass Auth Card (Split Layout) ─── */
+    .auth-glass-card {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+        border-radius: 28px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.025);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-top-color: rgba(255, 255, 255, 0.1);
+        border-left-color: rgba(255, 255, 255, 0.08);
+        box-shadow:
+            0 1px 2px rgba(0,0,0,0.15),
+            0 8px 24px rgba(0,0,0,0.2),
+            0 24px 64px rgba(0,0,0,0.15),
+            inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    @media (max-width: 900px) {
+        .auth-glass-card {
+            grid-template-columns: 1fr;
+            max-width: 480px;
+        }
+        .auth-visual-panel { display: none; }
+        .auth-wrapper { padding: 80px 20px 40px; }
+    }
+
+    /* ─── Left Visual Panel (Student Blue Identity) ─── */
+    .auth-visual-panel {
+        position: relative;
+        padding: 60px 50px;
+        background: linear-gradient(160deg, #1e3a8a 0%, #1d4ed8 40%, #2563eb 100%);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+    }
+
+    /* Visual panel ambient */
+    .auth-visual-panel::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -30%;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(96, 165, 250, 0.25), transparent 70%);
+        filter: blur(60px);
+        pointer-events: none;
+        animation: visualOrb 12s ease-in-out infinite alternate;
+    }
+
+    .auth-visual-panel::after {
+        content: '';
+        position: absolute;
+        bottom: -30%;
+        left: -20%;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(37, 99, 235, 0.3), transparent 70%);
+        filter: blur(60px);
+        pointer-events: none;
+    }
+
+    @keyframes visualOrb {
+        0% { transform: translate(0, 0) scale(1); }
+        100% { transform: translate(-40px, 60px) scale(1.15); }
+    }
+
+    .visual-content {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    /* Level badge */
+    .level-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 6px;
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.85);
+        width: fit-content;
+        margin-bottom: 40px;
+    }
+
+    .level-badge .level-dot {
+        width: 5px;
+        height: 5px;
+        background: #60a5fa;
+        border-radius: 50%;
+        box-shadow: 0 0 8px rgba(96, 165, 250, 0.8);
+    }
+
+    .visual-title {
+        font-size: 2.2rem;
+        font-weight: 300;
+        color: rgba(255, 255, 255, 0.95);
+        line-height: 1.2;
+        margin: 0 0 20px 0;
+    }
+
+    .visual-title strong {
+        font-weight: 700;
+        color: #93c5fd;
+    }
+
+    /* ─── Animated Visual Area ─── */
+    .visual-scene {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        margin: 20px 0;
+        min-height: 200px;
+    }
+
+    /* Central Shield Animation */
+    .shield-container {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .shield-icon {
+        font-size: 3rem;
+        color: rgba(255, 255, 255, 0.85);
+        z-index: 3;
+        filter: drop-shadow(0 4px 12px rgba(96, 165, 250, 0.3));
+        animation: shieldPulse 3s ease-in-out infinite;
+    }
+
+    @keyframes shieldPulse {
+        0%, 100% { transform: scale(1); filter: drop-shadow(0 4px 12px rgba(96, 165, 250, 0.3)); }
+        50% { transform: scale(1.05); filter: drop-shadow(0 6px 20px rgba(96, 165, 250, 0.5)); }
+    }
+
+    /* Orbiting Rings */
+    .orbit-ring {
+        position: absolute;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 50%;
+        animation: orbitSpin linear infinite;
+    }
+
+    .orbit-ring-1 {
+        width: 150px;
+        height: 150px;
+        animation-duration: 12s;
+    }
+
+    .orbit-ring-2 {
+        width: 200px;
+        height: 200px;
+        animation-duration: 18s;
+        animation-direction: reverse;
+        border-style: dashed;
+        border-color: rgba(255, 255, 255, 0.04);
+    }
+
+    .orbit-ring-3 {
+        width: 250px;
+        height: 250px;
+        animation-duration: 25s;
+        border-color: rgba(255, 255, 255, 0.03);
+    }
+
+    /* Orbit dot — small dot on orbit ring */
+    .orbit-dot {
+        position: absolute;
+        width: 6px;
+        height: 6px;
+        background: #60a5fa;
+        border-radius: 50%;
+        box-shadow: 0 0 10px rgba(96, 165, 250, 0.6);
+        top: -3px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .orbit-ring-3 .orbit-dot {
+        background: #93c5fd;
+        width: 4px;
+        height: 4px;
+        top: -2px;
+        box-shadow: 0 0 8px rgba(147, 197, 253, 0.5);
+    }
+
+    @keyframes orbitSpin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    /* Floating geometric shapes */
+    .float-shape {
+        position: absolute;
+        opacity: 0.15;
+        pointer-events: none;
+    }
+
+    .shape-circle {
+        width: 12px;
+        height: 12px;
+        border: 2px solid #60a5fa;
+        border-radius: 50%;
+        top: 15%;
+        right: 15%;
+        animation: floatA 6s ease-in-out infinite;
+    }
+
+    .shape-square {
+        width: 10px;
+        height: 10px;
+        border: 2px solid #93c5fd;
+        bottom: 20%;
+        left: 12%;
+        animation: floatB 7s ease-in-out infinite;
+        transform: rotate(45deg);
+    }
+
+    .shape-triangle {
+        width: 0;
+        height: 0;
+        border-left: 7px solid transparent;
+        border-right: 7px solid transparent;
+        border-bottom: 12px solid rgba(96, 165, 250, 0.3);
+        top: 25%;
+        left: 20%;
+        animation: floatC 8s ease-in-out infinite;
+    }
+
+    .shape-dot-1 {
+        width: 4px;
+        height: 4px;
+        background: #3b82f6;
+        border-radius: 50%;
+        bottom: 30%;
+        right: 20%;
+        animation: floatA 5s 1s ease-in-out infinite;
+        opacity: 0.25;
+    }
+
+    .shape-dot-2 {
+        width: 3px;
+        height: 3px;
+        background: #93c5fd;
+        border-radius: 50%;
+        top: 40%;
+        right: 10%;
+        animation: floatB 6s 2s ease-in-out infinite;
+        opacity: 0.2;
+    }
+
+    @keyframes floatA {
+        0%, 100% { transform: translate(0, 0); }
+        50% { transform: translate(-8px, -12px); }
+    }
+    @keyframes floatB {
+        0%, 100% { transform: translate(0, 0) rotate(45deg); }
+        50% { transform: translate(10px, -8px) rotate(90deg); }
+    }
+    @keyframes floatC {
+        0%, 100% { transform: translate(0, 0); }
+        50% { transform: translate(-6px, 10px); }
+    }
+
+    /* Feature Pills */
+    .feature-pills {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: auto;
+    }
+
+    .feature-pill {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        transition: all 400ms cubic-bezier(.4,0,.2,1);
+        cursor: default;
+    }
+
+    .feature-pill:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.15);
+        transform: translateX(4px);
+    }
+
+    .feature-pill i {
+        font-size: 1rem;
+        color: #60a5fa;
+        flex-shrink: 0;
+    }
+
+    .feature-pill span {
+        font-size: 0.72rem;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.65);
+        letter-spacing: 0.03em;
+    }
+
+    .visual-footer-text {
+        margin-top: 20px;
+        font-size: 0.68rem;
+        color: rgba(255, 255, 255, 0.3);
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+    }
+
+    /* ─── Right Form Panel ─── */
+    .auth-form-panel {
+        padding: 55px 50px;
+        background: rgba(10, 10, 15, 0.8);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        position: relative;
+    }
+
+    @media (max-width: 900px) {
+        .auth-form-panel {
+            padding: 40px 28px;
+        }
+    }
+
+    /* Form header */
+    .form-heading {
+        margin-bottom: 36px;
+    }
+
+    .form-heading h2 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin: 0 0 8px 0;
+        color: #ffffff;
+    }
+
+    .form-heading p {
+        font-size: 0.88rem;
+        color: rgba(255, 255, 255, 0.4);
+        margin: 0;
+        letter-spacing: 0.02em;
+    }
+
+    /* Flash messages */
+    .flash-message {
+        padding: 12px 16px;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        margin-bottom: 20px;
+        border: 1px solid transparent;
+        animation: fadeUp 0.4s ease;
+    }
+
+    .flash-message.error, .flash-message.danger {
+        background: rgba(239, 68, 68, 0.08);
+        border-color: rgba(239, 68, 68, 0.15);
+        color: #fca5a5;
+    }
+
+    .flash-message.success {
+        background: rgba(16, 185, 129, 0.08);
+        border-color: rgba(16, 185, 129, 0.15);
+        color: #6ee7b7;
+    }
+
+    .flash-message.info, .flash-message.warning {
+        background: rgba(59, 130, 246, 0.08);
+        border-color: rgba(59, 130, 246, 0.15);
+        color: #93c5fd;
+    }
+
+    /* ─── Premium Input Fields ─── */
+    .input-field {
+        position: relative;
+        margin-bottom: 22px;
+    }
+
+    .input-field input {
+        width: 100%;
+        padding: 16px 18px 16px 48px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        font-size: 0.95rem;
+        font-family: 'Inter', system-ui, sans-serif;
+        color: #ffffff;
+        outline: none;
+        transition: all 400ms cubic-bezier(.4,0,.2,1);
+        box-sizing: border-box;
+    }
+
+    .input-field input::placeholder {
+        color: rgba(255, 255, 255, 0.25);
+        font-weight: 400;
+    }
+
+    .input-field input:focus {
+        border-color: rgba(59, 130, 246, 0.5);
+        background: rgba(59, 130, 246, 0.03);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.08), 0 4px 16px rgba(0,0,0,0.15);
+    }
+
+    .input-icon {
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 1.1rem;
+        color: rgba(255, 255, 255, 0.25);
+        transition: color 400ms cubic-bezier(.4,0,.2,1);
+        pointer-events: none;
+    }
+
+    .input-field input:focus ~ .input-icon {
+        color: #60a5fa;
+    }
+
+    .input-label {
+        display: block;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.4);
+        margin-bottom: 8px;
+    }
+
+    /* ─── Submit Button ─── */
+    .submit-btn {
+        width: 100%;
+        padding: 16px;
+        margin-top: 8px;
+        background: linear-gradient(135deg, #2563eb, #3b82f6);
+        border: none;
+        border-radius: 14px;
+        color: #ffffff;
+        font-size: 0.82rem;
+        font-weight: 700;
+        font-family: 'Inter', system-ui, sans-serif;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        transition: all 400ms cubic-bezier(.4,0,.2,1);
+        box-shadow:
+            0 4px 16px rgba(37, 99, 235, 0.3),
+            0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow:
+            0 8px 28px rgba(37, 99, 235, 0.4),
+            0 2px 6px rgba(0,0,0,0.15);
+        background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    }
+
+    .submit-btn:active {
+        transform: translateY(0);
+        transition: transform 100ms ease;
+    }
+
+    /* Button shine effect */
+    .submit-btn::after {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%;
+        width: 100%; height: 100%;
+        background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.1) 25%, transparent 30%);
+        transition: left 600ms cubic-bezier(.4,0,.2,1);
+    }
+
+    .submit-btn:hover::after {
+        left: 100%;
+    }
+
+    /* ─── Form Footer ─── */
+    .form-links {
+        margin-top: 28px;
+        text-align: center;
+    }
+
+    .form-links p {
+        font-size: 0.82rem;
+        color: rgba(255, 255, 255, 0.35);
+        margin: 0;
+        line-height: 1.7;
+    }
+
+    .form-links a {
+        color: #60a5fa;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.8rem;
+        letter-spacing: 0.05em;
+        transition: color 300ms ease;
+    }
+
+    .form-links a:hover {
+        color: #93c5fd;
+    }
+
+    /* ─── Divider ─── */
+    .auth-divider {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin: 24px 0;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.06);
+    }
+
+    .auth-divider span {
+        font-size: 0.62rem;
+        font-weight: 600;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* ─── Animations ─── */
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(25px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── Mobile Responsive ─── */
+    @media (max-width: 768px) {
+        .mouse-aura { display: none; }
+        .ambient-orb { opacity: 0.2; }
+    }
+
+    /* ─── Reduced Motion ─── */
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+</style>
+
+<!-- Page Exit Overlay -->
+<div class="page-exit-overlay" id="pageExitOverlay"></div>
+
+<!-- System Status Bar -->
+<div class="system-status-bar">
+    <div class="status-left">
+        <a href="{{ url_for('auth.role_select') }}" id="backLink">
+            <i class="ph ph-arrow-left"></i>
+            Role Select
+        </a>
+    </div>
+    <div class="status-right">
+        <span class="status-dot"></span>
+        Level 01 &nbsp;·&nbsp; Student Node
+    </div>
 </div>
 
-<div class="auth-container">
-    <div class="auth-card student-theme">
+<!-- Cinematic Background (Blue-dominant for Student) -->
+<div class="cinematic-bg">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+</div>
+<div class="mouse-aura" id="mouseAura"></div>
 
-        <!-- LEFT VISUAL -->
-        <div class="auth-visual">
+<!-- Main Auth Interface -->
+<div class="auth-wrapper">
+    <div class="auth-glass-card">
+
+        <!-- Left Visual Panel -->
+        <div class="auth-visual-panel">
             <div class="visual-content">
-                <span class="visual-badge">STUDENT PORTAL</span>
+                <div class="level-badge">
+                    <span class="level-dot"></span>
+                    Level 01 · Student Portal
+                </div>
 
-                <h2>
-                    Continue Your <span>Academic</span> Journey
+                <h2 class="visual-title">
+                    Continue Your <strong>Academic</strong> Journey
                 </h2>
 
-                <p>
-                    Securely access your attendance, performance insights,
-                    assignments, and department updates.
-                </p>
+                <!-- Animated Visual Scene -->
+                <div class="visual-scene">
+                    <!-- Floating shapes -->
+                    <div class="float-shape shape-circle"></div>
+                    <div class="float-shape shape-square"></div>
+                    <div class="float-shape shape-triangle"></div>
+                    <div class="float-shape shape-dot-1"></div>
+                    <div class="float-shape shape-dot-2"></div>
 
-                <div class="visual-footer">
-                    FMS v2.0 • Academic Node
+                    <!-- Shield with orbits -->
+                    <div class="shield-container">
+                        <i class="ph-duotone ph-shield-check shield-icon"></i>
+                        <div class="orbit-ring orbit-ring-1">
+                            <div class="orbit-dot"></div>
+                        </div>
+                        <div class="orbit-ring orbit-ring-2"></div>
+                        <div class="orbit-ring orbit-ring-3">
+                            <div class="orbit-dot"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Feature Pills -->
+                <div class="feature-pills">
+                    <div class="feature-pill">
+                        <i class="ph ph-chart-line-up"></i>
+                        <span>Real-time performance analytics</span>
+                    </div>
+                    <div class="feature-pill">
+                        <i class="ph ph-calendar-check"></i>
+                        <span>Attendance & schedule tracking</span>
+                    </div>
+                    <div class="feature-pill">
+                        <i class="ph ph-shield-check"></i>
+                        <span>Encrypted & secure access</span>
+                    </div>
+                </div>
+
+                <div class="visual-footer-text">
+                    FMS v2.0 · Academic Node
                 </div>
             </div>
         </div>
 
-        <!-- RIGHT FORM -->
-        <div class="auth-form">
-
-            <div class="top-bar">
-                <a href="{{ url_for('auth.role_select') }}" class="back-link">
-                    ← Back
-                </a>
-                <span class="system-status">System Active</span>
-            </div>
-
-            <div class="form-header">
-                <h3>Student Login</h3>
-                <p>Enter your credentials to continue</p>
+        <!-- Right Form Panel -->
+        <div class="auth-form-panel">
+            <div class="form-heading">
+                <h2>Student Login</h2>
+                <p>Enter your credentials to access the dashboard</p>
             </div>
 
             <!-- Flash Messages -->
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% if messages %}
                     {% for category, message in messages %}
-                        <div class="flash {{ category }}">
+                        <div class="flash-message {{ category }}">
                             {{ message }}
                         </div>
                     {% endfor %}
                 {% endif %}
             {% endwith %}
 
-            <form method="POST" action="{{ url_for('student_auth.student_login') }}">
+            <form method="POST" action="{{ url_for('student_auth.student_login') }}" id="loginForm">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-                <!-- PIN -->
-                <div class="floating-group">
-                    <input type="text" name="pin" class="floating-input" placeholder=" " required>
-                    <label class="floating-label">Roll Number / PIN</label>
-                    <div class="focus-line"></div>
+                <!-- Roll Number / PIN -->
+                <div class="input-field">
+                    <label class="input-label">Roll Number / PIN</label>
+                    <input type="text" name="pin" placeholder="Enter your roll number" required autocomplete="username">
+                    <i class="ph ph-identification-badge input-icon" style="top: calc(50% + 12px);"></i>
                 </div>
 
-                <!-- PASSWORD -->
-                <div class="floating-group">
-                    <input type="password" name="password" class="floating-input" placeholder=" " required>
-                    <label class="floating-label">Password</label>
-                    <div class="focus-line"></div>
+                <!-- Password -->
+                <div class="input-field">
+                    <label class="input-label">Password</label>
+                    <input type="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
+                    <i class="ph ph-lock-key input-icon" style="top: calc(50% + 12px);"></i>
                 </div>
 
-                <button type="submit" class="primary-btn student-btn">
-                    ACCESS DASHBOARD →
+                <button type="submit" class="submit-btn">
+                    Access Dashboard →
                 </button>
             </form>
 
-            <div class="form-footer">
+            <div class="auth-divider">
+                <span>or</span>
+            </div>
+
+            <div class="form-links">
                 <p>
-                    Can't find your record?
-                    <br>
-                    <a href="{{ url_for('student_auth.student_register') }}" class="highlight-link">
-                        [ Register Manually ]
+                    Don't have an account?<br>
+                    <a href="{{ url_for('student_auth.student_register') }}">
+                        Register as Student →
                     </a>
                 </p>
             </div>
-
         </div>
+
     </div>
 </div>
 
+<!-- Interactive System -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const mouseAura = document.getElementById('mouseAura');
+    const overlay = document.getElementById('pageExitOverlay');
+    const backLink = document.getElementById('backLink');
+
+    // Mouse aura tracking
+    document.addEventListener('mousemove', (e) => {
+        mouseAura.style.left = e.clientX + 'px';
+        mouseAura.style.top = e.clientY + 'px';
+    });
+
+    // Back link transition
+    backLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        const href = backLink.getAttribute('href');
+        overlay.classList.add('active');
+        document.querySelector('.auth-wrapper').style.opacity = '0';
+        document.querySelector('.auth-wrapper').style.transform = 'scale(0.97) translateY(10px)';
+        document.querySelector('.auth-wrapper').style.transition = 'all 400ms cubic-bezier(.4,0,.2,1)';
+        setTimeout(() => { window.location.href = href; }, 400);
+    });
+
+    // Form submit transition
+    const form = document.getElementById('loginForm');
+    form.addEventListener('submit', (e) => {
+        const btn = form.querySelector('.submit-btn');
+        btn.style.transform = 'scale(0.98)';
+        btn.textContent = 'Authenticating...';
+    });
+
+    // Input field focus glow
+    document.querySelectorAll('.input-field input').forEach(input => {
+        input.addEventListener('focus', () => {
+            input.closest('.input-field').style.transform = 'translateX(2px)';
+            input.closest('.input-field').style.transition = 'transform 300ms cubic-bezier(.4,0,.2,1)';
+        });
+        input.addEventListener('blur', () => {
+            input.closest('.input-field').style.transform = 'translateX(0)';
+        });
+    });
+});
+</script>
 {% endblock %}

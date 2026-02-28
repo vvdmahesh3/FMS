@@ -1,71 +1,1033 @@
 {% extends "base.html" %}
 
 {% block content %}
+<style>
+    /* =========================================================
+       ULTRA-PREMIUM ROLE SELECTION UI — v5.0
+       Google Product Level · Layered Elevation · Material Motion
+       Cursor-Reactive · Page Transitions · Pixel-Perfect Details
+       ========================================================= */
+    
+    /* ─── Reset & Base ─── */
+    body {
+        margin: 0;
+        background-color: #050505 !important;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        color: #ffffff;
+        overflow-x: hidden;
+    }
+    
+    .bg-blobs { display: none !important; }
 
-<div class="role-bg">
-    <div class="gradient-layer"></div>
+    main {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        z-index: 1;
+    }
+
+    /* ─── Page Exit Transition Overlay (13) ─── */
+    .page-exit-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: #050505;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.5s cubic-bezier(.4,0,.2,1);
+    }
+
+    .page-exit-overlay.active {
+        opacity: 1;
+        pointer-events: all;
+    }
+
+    /* ─── Cinematic Background ─── */
+    .cinematic-bg {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        overflow: hidden;
+        background: #050505;
+    }
+
+    .cinematic-bg::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background:
+            radial-gradient(circle at 20% 20%, rgba(59,130,246,0.13), transparent 50%),
+            radial-gradient(circle at 80% 80%, rgba(16,185,129,0.13), transparent 50%),
+            radial-gradient(circle at 50% 50%, rgba(239,68,68,0.04), transparent 60%);
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    /* Animated noise texture (9) */
+    .cinematic-bg::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        opacity: 0.03;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 10;
+        mix-blend-mode: overlay;
+        animation: noiseShift 8s steps(4) infinite;
+    }
+
+    @keyframes noiseShift {
+        0% { transform: translate(0, 0); }
+        25% { transform: translate(-2px, 1px); }
+        50% { transform: translate(1px, -1px); }
+        75% { transform: translate(-1px, -2px); }
+        100% { transform: translate(0, 0); }
+    }
+
+    .ambient-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(140px);
+        opacity: 0.4;
+        animation: orbFloat 18s infinite alternate ease-in-out;
+        will-change: transform;
+    }
+
+    .orb-1 { width: 70vw; height: 70vw; max-width: 800px; max-height: 800px; background: rgba(59, 130, 246, 0.16); top: -20%; left: -10%; animation-delay: 0s; }
+    .orb-2 { width: 60vw; height: 60vw; max-width: 700px; max-height: 700px; background: rgba(16, 185, 129, 0.11); bottom: -10%; right: -5%; animation-delay: -6s; }
+    .orb-3 { width: 50vw; height: 50vw; max-width: 600px; max-height: 600px; background: rgba(239, 68, 68, 0.07); top: 30%; left: 50%; transform: translateX(-50%); animation-delay: -12s; }
+
+    /* Mouse-tracking aura orb (8) */
+    .mouse-aura {
+        position: fixed;
+        width: 550px;
+        height: 550px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(59,130,246,0.06), rgba(16,185,129,0.04), transparent 70%);
+        filter: blur(80px);
+        pointer-events: none;
+        z-index: 0;
+        transform: translate(-50%, -50%);
+        transition: left 0.6s cubic-bezier(.4,0,.2,1), top 0.6s cubic-bezier(.4,0,.2,1);
+        will-change: left, top;
+    }
+
+    @keyframes orbFloat {
+        0% { transform: translate(0, 0) scale(1); }
+        50% { transform: translate(40px, -40px) scale(1.08); }
+        100% { transform: translate(-25px, 35px) scale(0.96); }
+    }
+
+    /* ─── System Status Bar ─── */
+    .system-status-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 24px;
+        background: rgba(5, 5, 5, 0.5);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+        opacity: 0;
+        animation: fadeDown 0.8s 0.1s cubic-bezier(.4,0,.2,1) forwards;
+    }
+
+    .status-indicator {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.65rem;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.45);
+    }
+
+    .status-dot {
+        width: 6px;
+        height: 6px;
+        background: #10b981;
+        border-radius: 50%;
+        box-shadow: 0 0 8px rgba(16, 185, 129, 0.9);
+        animation: statusPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes statusPulse {
+        0%, 100% { box-shadow: 0 0 6px rgba(16, 185, 129, 0.8); opacity: 1; }
+        50% { box-shadow: 0 0 14px rgba(16, 185, 129, 1), 0 0 28px rgba(16, 185, 129, 0.25); opacity: 0.8; }
+    }
+
+    @keyframes fadeDown {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── Core Container ─── */
+    .premium-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        max-width: 1280px;
+        padding: 90px 28px 60px;
+        position: relative;
+        z-index: 2;
+        transition: opacity 0.5s cubic-bezier(.4,0,.2,1), transform 0.5s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* Page exit state */
+    .premium-container.exiting {
+        opacity: 0;
+        transform: scale(0.97) translateY(10px);
+    }
+
+    /* ─── Hero Heading — Typography Discipline (4) ─── */
+    .hero-wrapper {
+        position: relative;
+        text-align: center;
+        margin-bottom: 72px;
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeUp 1s 0.2s cubic-bezier(.4,0,.2,1) forwards;
+    }
+
+    .hero-watermark {
+        position: absolute;
+        font-size: clamp(6rem, 12vw, 11rem);
+        font-weight: 900;
+        opacity: 0.02;
+        top: -60px;
+        left: 50%;
+        transform: translateX(-50%);
+        letter-spacing: 20px;
+        color: #ffffff;
+        pointer-events: none;
+        user-select: none;
+        white-space: nowrap;
+    }
+
+    /* Badge with subtle pulse animation (9) */
+    .premium-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 16px;
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 100px;
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.6);
+        margin-bottom: 28px;
+        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.15);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        animation: badgeGlow 4s ease-in-out infinite;
+    }
+
+    @keyframes badgeGlow {
+        0%, 100% { box-shadow: 0 2px 16px rgba(0, 0, 0, 0.15), 0 0 0 rgba(59,130,246,0); border-color: rgba(255,255,255,0.07); }
+        50% { box-shadow: 0 2px 16px rgba(0, 0, 0, 0.15), 0 0 20px rgba(59,130,246,0.04); border-color: rgba(255,255,255,0.1); }
+    }
+
+    .premium-badge .dot {
+        width: 6px;
+        height: 6px;
+        background: #10b981;
+        border-radius: 50%;
+        box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
+        animation: dotPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes dotPulse {
+        0%, 100% { box-shadow: 0 0 8px rgba(16, 185, 129, 0.7); transform: scale(1); }
+        50% { box-shadow: 0 0 14px rgba(16, 185, 129, 1), 0 0 30px rgba(16, 185, 129, 0.2); transform: scale(1.15); }
+    }
+
+    /* Title: Semibold weight, slightly increased letter spacing (4) */
+    .hero-title {
+        font-size: clamp(2.6rem, 5vw, 4rem);
+        font-weight: 300;
+        letter-spacing: -0.01em;
+        line-height: 1.15;
+        margin: 0;
+        color: rgba(255, 255, 255, 0.88);
+    }
+
+    .hero-title .hero-bold {
+        font-weight: 700;
+        background: linear-gradient(90deg, #3b82f6, #10b981, #6366f1, #3b82f6);
+        background-size: 300% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: gradientShift 6s ease infinite;
+    }
+
+    @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    .hero-line {
+        width: 0;
+        height: 2px;
+        margin: 24px auto;
+        background: linear-gradient(90deg, transparent, #3b82f6, #10b981, transparent);
+        border-radius: 4px;
+        animation: lineExpand 1.2s 0.8s cubic-bezier(.4,0,.2,1) forwards;
+    }
+
+    @keyframes lineExpand {
+        to { width: 100px; }
+    }
+
+    /* Subtitle: Smaller, lighter, slightly transparent (4, 11) */
+    .hero-sub {
+        opacity: 0;
+        font-size: 0.95rem;
+        font-weight: 400;
+        margin: 0;
+        letter-spacing: 0.03em;
+        color: rgba(255, 255, 255, 0.45);
+        animation: fadeUp 0.8s 1.2s cubic-bezier(.4,0,.2,1) forwards;
+    }
+
+    @media (max-width: 768px) {
+        .hero-title { font-size: 2rem; }
+        .hero-watermark { font-size: 4.5rem; top: -25px; }
+    }
+
+    /* ─── Grid Layout (10 responsive) ─── */
+    .premium-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+        width: 100%;
+    }
+
+    @media (max-width: 1024px) {
+        .premium-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    }
+
+    @media (max-width: 768px) {
+        .premium-grid { 
+            grid-template-columns: 1fr; 
+            max-width: 420px;
+            gap: 16px;
+        }
+        .premium-container { padding: 80px 20px 40px; }
+        .hero-wrapper { margin-bottom: 50px; }
+    }
+
+    /* ─── Staggered Spring Entry (7) ─── */
+    .tilt-wrapper {
+        perspective: 1200px;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        opacity: 0;
+        transform: translateY(50px) scale(0.96);
+    }
+
+    .tilt-wrapper:nth-child(1) { animation: springUp 0.8s 0.4s cubic-bezier(.4,0,.2,1) forwards; }
+    .tilt-wrapper:nth-child(2) { animation: springUp 0.8s 0.6s cubic-bezier(.4,0,.2,1) forwards; }
+    .tilt-wrapper:nth-child(3) { animation: springUp 0.8s 0.8s cubic-bezier(.4,0,.2,1) forwards; }
+
+    @keyframes springUp {
+        0% { opacity: 0; transform: translateY(50px) scale(0.96); }
+        70% { opacity: 1; transform: translateY(-4px) scale(1.005); }
+        100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ─── Glass Cards with Layered Elevation (2, 6) ─── */
+    .premium-card {
+        position: relative;
+        background: rgba(255, 255, 255, 0.035);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        /* Light-leak inner stroke */
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-top-color: rgba(255, 255, 255, 0.1);
+        border-left-color: rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+        padding: 44px 28px 38px;
+        text-align: center;
+        text-decoration: none;
+        color: #ffffff;
+        /* Layered Floating Elevation System (2) */
+        box-shadow:
+            0 1px 2px rgba(0,0,0,0.15),
+            0 8px 24px rgba(0,0,0,0.2),
+            0 20px 60px rgba(0,0,0,0.15),
+            inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        /* Google Material easing (3) */
+        transition: all 400ms cubic-bezier(.4,0,.2,1);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        transform-style: preserve-3d;
+        overflow: hidden;
+        height: 100%;
+    }
+
+    /* Card Glow Background */
+    .premium-card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 50% 0%, var(--glow-color), transparent 70%);
+        opacity: 0;
+        transition: opacity 400ms cubic-bezier(.4,0,.2,1);
+        z-index: 0;
+        pointer-events: none;
+        border-radius: inherit;
+    }
+
+    /* Cursor-reactive glow element — enhanced (8) */
+    .card-glow-reactive {
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        background: radial-gradient(circle, var(--glow-color), var(--glow-color-soft), transparent 70%);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 0;
+        transform: translate(-50%, -50%);
+        transition: opacity 400ms cubic-bezier(.4,0,.2,1);
+        filter: blur(40px);
+    }
+
+    .premium-card:hover .card-glow-reactive {
+        opacity: 0.5;
+    }
+
+    /* ─── Per-Card Ambient Depth Glow (Intelligent Background) ─── */
+    .card-ambient-glow {
+        position: absolute;
+        width: 400px;
+        height: 400px;
+        border-radius: 50%;
+        filter: blur(80px);
+        pointer-events: none;
+        z-index: -1;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        opacity: 0;
+        transition: opacity 1s cubic-bezier(.4,0,.2,1), transform 0.8s cubic-bezier(.4,0,.2,1);
+        will-change: transform, opacity;
+    }
+
+    /* Ambient glows appear on page load with stagger */
+    .card-ambient-glow.visible {
+        opacity: 1;
+    }
+
+    /* Blue ambient for Student */
+    .ambient-student {
+        background: radial-gradient(circle, rgba(59, 130, 246, 0.07), rgba(59, 130, 246, 0.03), transparent 70%);
+    }
+    .ambient-student.visible {
+        opacity: 0.8;
+        animation: ambientFloat 8s ease-in-out infinite;
+    }
+
+    /* Green ambient for Faculty */
+    .ambient-faculty {
+        background: radial-gradient(circle, rgba(16, 185, 129, 0.07), rgba(16, 185, 129, 0.03), transparent 70%);
+    }
+    .ambient-faculty.visible {
+        opacity: 0.8;
+        animation: ambientFloat 8s 2s ease-in-out infinite;
+    }
+
+    /* Emerald/Teal ambient for HOD */
+    .ambient-hod {
+        background: radial-gradient(circle, rgba(239, 68, 68, 0.05), rgba(245, 158, 11, 0.03), transparent 70%);
+    }
+    .ambient-hod.visible {
+        opacity: 0.8;
+        animation: ambientFloat 8s 4s ease-in-out infinite;
+    }
+
+    @keyframes ambientFloat {
+        0%, 100% { transform: translate(-50%, -50%) scale(1); }
+        33% { transform: translate(-45%, -55%) scale(1.05); }
+        66% { transform: translate(-55%, -48%) scale(0.97); }
+    }
+
+    /* Hover: Scale 1.03, Y -6px, shadow intensifies (3) */
+    .premium-card:hover {
+        transform: translateY(-6px) scale(1.03);
+        border-top-color: rgba(255, 255, 255, 0.18);
+        border-left-color: rgba(255, 255, 255, 0.13);
+        border-right-color: rgba(255, 255, 255, 0.07);
+        border-bottom-color: rgba(255, 255, 255, 0.05);
+        box-shadow:
+            0 1px 3px rgba(0,0,0,0.12),
+            0 12px 32px rgba(0,0,0,0.25),
+            0 30px 80px rgba(0,0,0,0.18),
+            0 0 50px var(--glow-color-soft),
+            inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    
+    .premium-card:active {
+        transform: translateY(-1px) scale(0.99);
+        transition: transform 100ms cubic-bezier(.4,0,.2,1);
+    }
+
+    .premium-card:hover::before {
+        opacity: 0.1;
+    }
+
+    /* Click transition: card scales slightly (13) */
+    .premium-card.clicked {
+        transform: scale(0.97) !important;
+        opacity: 0.7;
+        transition: all 300ms cubic-bezier(.4,0,.2,1);
+    }
+
+    /* Shine Swipe */
+    .shine {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: linear-gradient(
+            105deg,
+            transparent 20%,
+            rgba(255, 255, 255, 0.03) 25%,
+            transparent 30%
+        );
+        transform: translateX(-100%);
+        transition: transform 700ms cubic-bezier(.4,0,.2,1);
+        pointer-events: none;
+        z-index: 2;
+    }
+
+    .premium-card:hover .shine {
+        transform: translateX(100%);
+    }
+
+    /* ─── Level Labels — Premium Tracking (4) ─── */
+    .role-level {
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.4em;
+        text-transform: uppercase;
+        opacity: 0.3;
+        margin-bottom: 20px;
+        z-index: 1;
+        transition: all 400ms cubic-bezier(.4,0,.2,1);
+    }
+
+    .premium-card:hover .role-level {
+        opacity: 0.6;
+        letter-spacing: 0.5em;
+    }
+
+    /* ─── Modern Glass Icon (14) ─── */
+    .premium-icon {
+        position: relative;
+        width: 72px;
+        height: 72px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.2rem;
+        margin-bottom: 22px;
+        /* Glass background */
+        background: rgba(255, 255, 255, 0.025);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-top-color: rgba(255, 255, 255, 0.08);
+        border-left-color: rgba(255, 255, 255, 0.06);
+        color: rgba(255, 255, 255, 0.55);
+        transition: all 400ms cubic-bezier(.4,0,.2,1);
+        z-index: 1;
+        will-change: transform;
+    }
+
+    /* Icon hover: glow + scale + color (14) */
+    .premium-card:hover .premium-icon {
+        color: var(--highlight-color);
+        background: rgba(255, 255, 255, 0.045);
+        border-color: rgba(255, 255, 255, 0.1);
+        box-shadow:
+            0 8px 24px var(--glow-color-soft),
+            inset 0 1px 4px rgba(255, 255, 255, 0.03);
+        transform: scale(1.08);
+    }
+
+    /* ─── Card Text — Typography Hierarchy (4) ─── */
+    .premium-card-title {
+        font-size: 1.35rem;
+        font-weight: 600;
+        margin: 0 0 10px 0;
+        letter-spacing: 0.01em;
+        line-height: 1.3;
+        z-index: 1;
+        transition: color 400ms cubic-bezier(.4,0,.2,1);
+    }
+    
+    .premium-card:hover .premium-card-title {
+        color: var(--highlight-color);
+    }
+
+    .premium-card-desc {
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.32);
+        line-height: 1.65;
+        margin: 0;
+        z-index: 1;
+        font-weight: 400;
+        letter-spacing: 0.015em;
+        transition: color 400ms cubic-bezier(.4,0,.2,1);
+    }
+    
+    .premium-card:hover .premium-card-desc {
+        color: rgba(255, 255, 255, 0.55);
+    }
+
+    /* ─── Role Glow Identity ─── */
+    .student-card {
+        --glow-color: rgba(59, 130, 246, 0.65);
+        --glow-color-soft: rgba(59, 130, 246, 0.15);
+        --highlight-color: #60a5fa;
+    }
+
+    .faculty-card {
+        --glow-color: rgba(16, 185, 129, 0.65);
+        --glow-color-soft: rgba(16, 185, 129, 0.15);
+        --highlight-color: #34d399;
+    }
+
+    .hod-card {
+        --glow-color: rgba(239, 68, 68, 0.65);
+        --glow-color-soft: rgba(239, 68, 68, 0.15);
+        --highlight-color: #f87171;
+    }
+
+    /* ─── Faculty Active Aura — Pulsing Glow ─── */
+    .faculty-card::after {
+        content: '';
+        position: absolute;
+        inset: -1px;
+        border-radius: inherit;
+        background: transparent;
+        border: 1px solid rgba(16, 185, 129, 0.1);
+        animation: activePulse 3.5s ease-in-out infinite;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .faculty-aura {
+        display: none; /* Replaced by card-ambient-glow system */
+    }
+
+    @keyframes activePulse {
+        0%, 100% { border-color: rgba(16, 185, 129, 0.06); }
+        50% { border-color: rgba(16, 185, 129, 0.18); }
+    }
+
+    @keyframes auraPulse {
+        0%, 100% { opacity: 0.4; transform: translate(-50%, -50%) scale(0.95); }
+        50% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.08); }
+    }
+
+    .suggested-tag {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        font-size: 0.55rem;
+        font-weight: 700;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: #34d399;
+        background: rgba(16, 185, 129, 0.06);
+        border: 1px solid rgba(16, 185, 129, 0.12);
+        padding: 3px 9px;
+        border-radius: 5px;
+        z-index: 3;
+        opacity: 0.65;
+        transition: opacity 400ms cubic-bezier(.4,0,.2,1);
+    }
+
+    .premium-card:hover .suggested-tag {
+        opacity: 1;
+    }
+
+    /* ─── Structured Footer with Trust Indicators (12) ─── */
+    .premium-footer {
+        margin-top: 72px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        opacity: 0;
+        animation: fadeUp 1s 1.2s cubic-bezier(.4,0,.2,1) forwards;
+    }
+
+    .footer-main {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .footer-version {
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.35);
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        padding: 5px 12px;
+        border-radius: 5px;
+    }
+
+    .footer-sep {
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.12);
+    }
+
+    .footer-label {
+        font-size: 0.65rem;
+        font-weight: 500;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Trust indicators (12) */
+    .trust-indicators {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .trust-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.6rem;
+        font-weight: 600;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.22);
+    }
+
+    .trust-item .t-icon {
+        font-size: 0.7rem;
+        opacity: 0.6;
+    }
+
+    .trust-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #10b981;
+        box-shadow: 0 0 6px rgba(16,185,129,0.6);
+    }
+
+    /* ─── Animations ─── */
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(25px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── Mobile Responsive Polish (10) ─── */
+    @media (max-width: 768px) {
+        .premium-card {
+            border-radius: 20px;
+            padding: 36px 24px 32px;
+        }
+        .premium-icon {
+            width: 64px;
+            height: 64px;
+            font-size: 1.9rem;
+            border-radius: 16px;
+        }
+        .premium-card-title { font-size: 1.2rem; }
+        .premium-card-desc { font-size: 0.82rem; }
+        .mouse-aura { display: none; }
+        .ambient-orb { opacity: 0.25; }
+        .trust-indicators { flex-direction: column; gap: 8px; }
+        .premium-footer { margin-top: 50px; }
+    }
+
+    /* ─── Reduced motion ─── */
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+
+</style>
+
+<!-- Page Exit Overlay (13) -->
+<div class="page-exit-overlay" id="pageExitOverlay"></div>
+
+<!-- System Status Bar -->
+<div class="system-status-bar">
+    <div class="status-indicator">
+        <span class="status-dot"></span>
+        System Online &nbsp;&mdash;&nbsp; Authenticated Gateway
+    </div>
 </div>
-<div class="entry-container">
-    <div class="role-main-card">
-        <!-- HEADER -->
-        <div class="role-header">
-            <div class="system-badge">
-                ACADEMIC CORE SYSTEM
-            </div>
-            <h1 class="system-title">
-                Faculty <span>Management</span> System
-            </h1>
-            <p class="system-subtitle">
-                Secure • Structured • Centralized Academic Platform
-            </p>
-            <div class="role-instruction">
-                Select your role to continue
-            </div>
+
+<!-- Cinematic Background -->
+<div class="cinematic-bg">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+</div>
+<div class="mouse-aura" id="mouseAura"></div>
+
+<!-- Main Content -->
+<div class="premium-container" id="premiumContainer">
+    
+    <!-- Hero Heading -->
+    <div class="hero-wrapper">
+        <span class="hero-watermark">FMS</span>
+        <div class="premium-badge">
+            <div class="dot"></div>
+            Academic Core System
         </div>
+        <h1 class="hero-title">
+            Faculty <span class="hero-bold">Management</span> System
+        </h1>
+        <div class="hero-line"></div>
+        <p class="hero-sub">
+            Choose your access role to enter the system
+        </p>
+    </div>
 
-        <!-- ROLE GRID -->
-        <div class="role-grid">
-
-            <!-- STUDENT -->
-            <a href="{{ url_for('auth.student_entry') }}" class="role-card-item student">
-                <div class="card-glow"></div>
-                <div class="icon-wrapper">
+    <div class="premium-grid">
+        
+        <!-- Student — Level 01 -->
+        <div class="tilt-wrapper" style="position: relative;">
+            <div class="card-ambient-glow ambient-student" data-ambient="student"></div>
+            <a href="{{ url_for('auth.student_entry') }}" class="premium-card student-card" data-role="student">
+                <div class="shine"></div>
+                <div class="card-glow-reactive"></div>
+                <span class="role-level">Level 01</span>
+                <div class="premium-icon">
                     <i class="ph-duotone ph-student"></i>
                 </div>
-                <div class="role-info">
-                    <h3>Student Portal</h3>
-                    <p>Nii Jathakam Entho Telusukovachhu!</p>
-                </div>
-            </a>
-
-            <!-- FACULTY -->
-            <a href="{{ url_for('auth.faculty_entry') }}" class="role-card-item faculty">
-                <div class="card-glow"></div>
-                <div class="icon-wrapper">
-                    <i class="ph-duotone ph-chalkboard-teacher"></i>
-                </div>
-                <div class="role-info">
-                    <h3>Faculty Dashboard</h3>
-                    <p>Manage classes, records & analytics</p>
-                </div>
-            </a>
-
-            <!-- HOD -->
-            <a href="{{ url_for('auth.hod_gateway') }}" class="role-card-item hod">
-                <div class="card-glow"></div>
-                <div class="icon-wrapper">
-                    <i class="ph-duotone ph-bank"></i>
-                </div>
-                <div class="role-info">
-                    <h3>HOD / Admin</h3>
-                    <p>Department-level monitoring & control</p>
-                </div>
+                <h3 class="premium-card-title">Student Portal</h3>
+                <p class="premium-card-desc">Access academic records, attendance, grades and curriculum updates.</p>
             </a>
         </div>
-        <div class="system-footer">
-            FMS v2.0 • Academic Core
+
+        <!-- Faculty — Level 02 (Suggested) -->
+        <div class="tilt-wrapper" style="position: relative;">
+            <div class="card-ambient-glow ambient-faculty" data-ambient="faculty"></div>
+            <a href="{{ url_for('auth.faculty_entry') }}" class="premium-card faculty-card" data-role="faculty">
+                <div class="shine"></div>
+                <div class="card-glow-reactive"></div>
+                <span class="suggested-tag">Suggested</span>
+                <span class="role-level">Level 02</span>
+                <div class="premium-icon">
+                    <i class="ph-duotone ph-chalkboard-teacher"></i>
+                </div>
+                <h3 class="premium-card-title">Faculty Dashboard</h3>
+                <p class="premium-card-desc">Manage schedules, performance analytics, and student records.</p>
+            </a>
+        </div>
+
+        <!-- HOD — Level 03 -->
+        <div class="tilt-wrapper" style="position: relative;">
+            <div class="card-ambient-glow ambient-hod" data-ambient="hod"></div>
+            <a href="{{ url_for('auth.hod_gateway') }}" class="premium-card hod-card" data-role="hod">
+                <div class="shine"></div>
+                <div class="card-glow-reactive"></div>
+                <span class="role-level">Level 03</span>
+                <div class="premium-icon">
+                    <i class="ph-duotone ph-bank"></i>
+                </div>
+                <h3 class="premium-card-title">HOD System</h3>
+                <p class="premium-card-desc">Department monitoring, administrative oversight, and control.</p>
+            </a>
+        </div>
+
+    </div>
+
+    <!-- Structured Footer with Trust Indicators (12) -->
+    <div class="premium-footer">
+        <div class="footer-main">
+            <span class="footer-version">FMS v2.0</span>
+            <span class="footer-sep"></span>
+            <span class="footer-label">Secure Authentication</span>
         </div>
     </div>
 </div>
 
+<!-- Interactive Motion System -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    const mouseAura = document.getElementById('mouseAura');
+    const container = document.getElementById('premiumContainer');
+    const overlay = document.getElementById('pageExitOverlay');
+
+    // ─── 1. Mouse-Tracking Aura ───
+    let mouseX = window.innerWidth / 2;
+    let mouseY = window.innerHeight / 2;
+
+    document.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        mouseAura.style.left = mouseX + 'px';
+        mouseAura.style.top = mouseY + 'px';
+    });
+
+    // ─── 1b. Ambient Glow Activation + Pointer Tracking ───
+    const ambientGlows = document.querySelectorAll('.card-ambient-glow');
+
+    // Staggered reveal on load
+    ambientGlows.forEach((glow, i) => {
+        setTimeout(() => glow.classList.add('visible'), 600 + i * 300);
+    });
+
+    // Subtle pointer-tracking for ambient glows (creates floating illusion)
+    function updateAmbientGlows() {
+        ambientGlows.forEach(glow => {
+            const wrapper = glow.parentElement;
+            const rect = wrapper.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+
+            // Calculate distance from mouse to card center
+            const dx = (mouseX - cx) / window.innerWidth;
+            const dy = (mouseY - cy) / window.innerHeight;
+
+            // Shift glow subtly toward pointer (max 30px)
+            const offsetX = dx * 30;
+            const offsetY = dy * 30;
+
+            glow.style.transform = `translate(calc(-50% + ${offsetX}px), calc(-50% + ${offsetY}px))`;
+        });
+        requestAnimationFrame(updateAmbientGlows);
+    }
+    updateAmbientGlows();
+
+    // ─── 2. 3D Tilt + Magnetic Icons + Cursor-Reactive Glow ───
+    const wrappers = document.querySelectorAll('.tilt-wrapper');
+    
+    wrappers.forEach(wrapper => {
+        const card = wrapper.querySelector('.premium-card');
+        const icon = card.querySelector('.premium-icon');
+        const glowEl = card.querySelector('.card-glow-reactive');
+        
+        let tiltX = 0, tiltY = 0;
+        let targetTiltX = 0, targetTiltY = 0;
+        let iconX = 0, iconY = 0;
+        let targetIconX = 0, targetIconY = 0;
+        let isHovered = false;
+        let rafId = null;
+        
+        function springLoop() {
+            // Spring interpolation
+            tiltX += (targetTiltX - tiltX) * 0.08;
+            tiltY += (targetTiltY - tiltY) * 0.08;
+            iconX += (targetIconX - iconX) * 0.1;
+            iconY += (targetIconY - iconY) * 0.1;
+            
+            if (isHovered) {
+                card.style.transform = `rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale3d(1.03, 1.03, 1.03)`;
+                icon.style.transform = `translate(${iconX}px, ${iconY}px) scale(1.08)`;
+            }
+            
+            const diff = Math.abs(targetTiltX - tiltX) + Math.abs(targetTiltY - tiltY) +
+                         Math.abs(targetIconX - iconX) + Math.abs(targetIconY - iconY);
+            
+            if (diff > 0.01 || isHovered) {
+                rafId = requestAnimationFrame(springLoop);
+            } else {
+                rafId = null;
+            }
+        }
+        
+        wrapper.addEventListener('mousemove', (e) => {
+            const rect = wrapper.getBoundingClientRect();
+            const x = e.clientX - rect.left; 
+            const y = e.clientY - rect.top;  
+            const cx = rect.width / 2;
+            const cy = rect.height / 2;
+            
+            // 3D tilt (max 4deg — restrained)
+            targetTiltX = ((y - cy) / cy) * -4;
+            targetTiltY = ((x - cx) / cx) * 4;
+            
+            // Magnetic icon (max 7px)
+            targetIconX = ((x - cx) / cx) * 7;
+            targetIconY = ((y - cy) / cy) * 7;
+            
+            // Cursor-reactive glow follows pointer (8)
+            glowEl.style.left = x + 'px';
+            glowEl.style.top = y + 'px';
+        });
+        
+        wrapper.addEventListener('mouseenter', () => {
+            isHovered = true;
+            card.style.transition = 'box-shadow 400ms cubic-bezier(.4,0,.2,1), border-color 400ms cubic-bezier(.4,0,.2,1)';
+            if (!rafId) springLoop();
+        });
+        
+        wrapper.addEventListener('mouseleave', () => {
+            isHovered = false;
+            targetTiltX = 0; targetTiltY = 0;
+            targetIconX = 0; targetIconY = 0;
+            
+            card.style.transition = 'all 500ms cubic-bezier(.4,0,.2,1)';
+            card.style.transform = 'rotateX(0) rotateY(0) scale3d(1, 1, 1)';
+            icon.style.transition = 'all 500ms cubic-bezier(.4,0,.2,1)';
+            icon.style.transform = 'translate(0, 0) scale(1)';
+            
+            setTimeout(() => { icon.style.transition = ''; }, 500);
+        });
+    });
+
+    // ─── 3. Page Exit Transition on Card Click (13) ───
+    document.querySelectorAll('.premium-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+            e.preventDefault();
+            const href = card.getAttribute('href');
+            
+            // Scale card down
+            card.classList.add('clicked');
+            
+            // Fade out container
+            container.classList.add('exiting');
+            
+            // Activate overlay
+            overlay.classList.add('active');
+            
+            // Navigate after transition
+            setTimeout(() => {
+                window.location.href = href;
+            }, 450);
+        });
+    });
+});
+</script>
 {% endblock %}
