@@ -579,6 +579,9 @@
         margin-bottom: 20px;
         border: 1px solid transparent;
         animation: fadeUp 0.4s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
     }
 
     .flash-message.error, .flash-message.danger {
@@ -801,7 +804,7 @@
 <div class="mouse-aura" id="mouseAura"></div>
 
 <!-- Main Auth Interface -->
-<div class="auth-wrapper">
+<div class="auth-wrapper" id="authWrapper">
     <div class="auth-glass-card">
 
         <!-- Left Visual Panel -->
@@ -872,7 +875,7 @@
                 {% if messages %}
                     {% for category, message in messages %}
                         <div class="flash-message {{ category }}">
-                            {{ message }}
+                            <i class="ph ph-warning-circle"></i> {{ message }}
                         </div>
                     {% endfor %}
                 {% endif %}
@@ -931,13 +934,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Back link transition
+    const wrapper = document.getElementById('authWrapper');
     backLink.addEventListener('click', (e) => {
         e.preventDefault();
         const href = backLink.getAttribute('href');
         overlay.classList.add('active');
-        document.querySelector('.auth-wrapper').style.opacity = '0';
-        document.querySelector('.auth-wrapper').style.transform = 'scale(0.97) translateY(10px)';
-        document.querySelector('.auth-wrapper').style.transition = 'all 400ms cubic-bezier(.4,0,.2,1)';
+        wrapper.style.opacity = '0';
+        wrapper.style.transform = 'scale(0.97) translateY(10px)';
+        wrapper.style.transition = 'all 400ms cubic-bezier(.4,0,.2,1)';
         setTimeout(() => { window.location.href = href; }, 400);
     });
 

@@ -1,51 +1,279 @@
 {% extends "base.html" %}
-
 {% block content %}
-<div class="dashboard-wrapper student-theme">
+<style>
+    body { margin: 0; background-color: #050505 !important; font-family: 'Inter', system-ui, -apple-system, sans-serif; color: #fff; overflow-x: hidden; }
+    .bg-blobs { display: none !important; }
+    main { width: 100%; min-height: 100vh; z-index: 1; }
 
-    <!-- HEADER -->
-    <header class="dashboard-header">
-        <h2>Student Dashboard</h2>
-        <p class="subtitle">Your academic overview</p>
-    </header>
+    .cinematic-bg { position: fixed; inset: 0; z-index: -1; background: #050505; }
+    .cinematic-bg::before { content: ""; position: fixed; inset: 0; background: radial-gradient(circle at 20% 10%, rgba(59,130,246,0.06), transparent 50%), radial-gradient(circle at 80% 90%, rgba(37,99,235,0.04), transparent 50%); pointer-events: none; }
+    .cinematic-bg::after { content: ''; position: fixed; inset: 0; opacity: 0.02; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); pointer-events: none; mix-blend-mode: overlay; }
 
-    <!-- QUICK INFO -->
-    <section class="dashboard-card">
-        <h3>Profile Snapshot</h3>
-        <ul>
-            <li><strong>Roll Number:</strong> {{ session.student_pin }}</li>
-            <li><strong>Status:</strong> Active</li>
-        </ul>
-    </section>
+    .dash-topbar { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 12px 32px; background: rgba(5,5,5,0.65); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.04); }
+    .tb-left { display: flex; align-items: center; gap: 14px; }
+    .tb-logo { font-size: 0.64rem; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: #60a5fa; }
+    .tb-divider { width: 1px; height: 18px; background: rgba(255,255,255,0.08); }
+    .tb-role { font-size: 0.64rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.35); }
+    .tb-right { display: flex; align-items: center; gap: 18px; }
+    .notif-btn { position: relative; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 8px 12px; cursor: pointer; color: rgba(255,255,255,0.5); font-size: 1.1rem; transition: all 300ms ease; display: flex; align-items: center; }
+    .notif-btn:hover { background: rgba(59,130,246,0.06); border-color: rgba(59,130,246,0.15); color: #60a5fa; }
+    .notif-badge { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; background: #ef4444; border-radius: 8px; font-size: 0.55rem; font-weight: 800; color: #fff; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+    .notif-badge.hidden { display: none; }
+    .tb-user { display: flex; align-items: center; gap: 8px; }
+    .user-avatar { width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, #2563eb, #3b82f6); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 800; color: #fff; }
+    .user-name { font-size: 0.78rem; font-weight: 600; color: rgba(255,255,255,0.7); }
+    .logout-btn { padding: 6px 14px; background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.12); border-radius: 8px; color: #fca5a5; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; text-decoration: none; transition: all 300ms ease; }
+    .logout-btn:hover { background: rgba(239,68,68,0.12); }
 
-    <!-- FEATURES GRID -->
-    <section class="dashboard-grid">
+    .dash-content { max-width: 900px; margin: 0 auto; padding: 32px 28px 60px; }
 
-        <div class="feature-card disabled">
-            <h4>Attendance</h4>
-            <p>View attendance records</p>
+    .welcome-section { margin-bottom: 32px; animation: fadeUp 0.6s 0.1s ease both; }
+    .welcome-section h1 { font-size: 1.6rem; font-weight: 300; margin: 0 0 6px; }
+    .welcome-section h1 strong { font-weight: 700; color: #60a5fa; }
+    .welcome-sub { font-size: 0.82rem; color: rgba(255,255,255,0.35); margin: 0; }
+
+    .profile-card { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.06); border-radius: 20px; padding: 28px 32px; margin-bottom: 28px; animation: fadeUp 0.6s 0.2s ease both; position: relative; overflow: hidden; }
+    .profile-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #2563eb, #3b82f6, #60a5fa); }
+    .pc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 40px; }
+    .pc-field { display: flex; flex-direction: column; gap: 4px; }
+    .pc-label { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.25em; text-transform: uppercase; color: rgba(255,255,255,0.25); }
+    .pc-value { font-size: 0.95rem; font-weight: 600; color: rgba(255,255,255,0.8); }
+    .pc-value.highlight { color: #60a5fa; }
+
+    .section-title { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(255,255,255,0.2); margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.04); display: flex; align-items: center; gap: 8px; }
+    .section-title i { color: rgba(59,130,246,0.4); font-size: 0.85rem; }
+
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-bottom: 36px; animation: fadeUp 0.6s 0.3s ease both; }
+    .feature-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 14px; padding: 20px; transition: all 400ms cubic-bezier(.4,0,.2,1); position: relative; overflow: hidden; cursor: default; }
+    .feature-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--accent, #3b82f6); opacity: 0; transition: opacity 300ms ease; }
+    .feature-card:hover { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.1); transform: translateY(-2px); }
+    .feature-card:hover::before { opacity: 1; }
+    .fc-icon { width: 36px; height: 36px; border-radius: 8px; background: rgba(59,130,246,0.06); border: 1px solid rgba(59,130,246,0.1); display: flex; align-items: center; justify-content: center; font-size: 1rem; color: #60a5fa; margin-bottom: 12px; }
+    .fc-name { font-size: 0.82rem; font-weight: 700; color: rgba(255,255,255,0.8); margin-bottom: 4px; }
+    .fc-desc { font-size: 0.68rem; color: rgba(255,255,255,0.3); line-height: 1.5; }
+    .fc-badge { position: absolute; top: 10px; right: 10px; padding: 2px 6px; border-radius: 4px; font-size: 0.48rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.2); }
+    .status-active { color: #6ee7b7; }
+    .status-pending { color: #fbbf24; }
+
+    .info-banner { background: rgba(59,130,246,0.04); border: 1px solid rgba(59,130,246,0.1); border-radius: 14px; padding: 18px 22px; display: flex; align-items: center; gap: 14px; margin-bottom: 24px; animation: fadeUp 0.6s 0.15s ease both; }
+    .info-banner i { font-size: 1.2rem; color: #60a5fa; flex-shrink: 0; }
+    .info-banner p { margin: 0; font-size: 0.78rem; color: rgba(255,255,255,0.4); line-height: 1.6; }
+
+    /* ─── Notification Panel ─── */
+    .notif-panel { position: fixed; top: 0; right: -420px; width: 400px; height: 100vh; background: rgba(15,15,20,0.97); backdrop-filter: blur(20px); border-left: 1px solid rgba(255,255,255,0.06); z-index: 200; transition: right 400ms cubic-bezier(.4,0,.2,1); display: flex; flex-direction: column; }
+    .notif-panel.open { right: 0; }
+    .notif-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 199; opacity: 0; pointer-events: none; transition: opacity 300ms ease; }
+    .notif-overlay.open { opacity: 1; pointer-events: all; }
+    .np-header { padding: 20px 24px; border-bottom: 1px solid rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: space-between; }
+    .np-header h3 { margin: 0; font-size: 1rem; }
+    .np-close { background: none; border: none; color: rgba(255,255,255,0.4); font-size: 1.2rem; cursor: pointer; }
+    .np-close:hover { color: #fff; }
+    .np-mark-all { background: none; border: none; color: #60a5fa; font-size: 0.7rem; font-weight: 600; cursor: pointer; }
+    .np-list { flex: 1; overflow-y: auto; padding: 8px 0; }
+    .np-item { padding: 16px 24px; border-bottom: 1px solid rgba(255,255,255,0.03); cursor: pointer; transition: background 200ms ease; }
+    .np-item:hover { background: rgba(255,255,255,0.02); }
+    .np-item.unread { border-left: 3px solid #3b82f6; }
+    .np-item.read { opacity: 0.5; }
+    .np-item-title { font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; }
+    .np-item-msg { font-size: 0.72rem; color: rgba(255,255,255,0.4); line-height: 1.5; }
+    .np-item-time { font-size: 0.6rem; color: rgba(255,255,255,0.2); margin-top: 6px; }
+    .np-item-cat { display: inline-block; padding: 2px 6px; border-radius: 3px; font-size: 0.5rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+    .cat-profile { background: rgba(14,165,233,0.1); color: #7dd3fc; }
+    .cat-approval { background: rgba(245,158,11,0.1); color: #fbbf24; }
+    .cat-system { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.4); }
+    .cat-info { background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.35); }
+    .np-empty { padding: 60px 24px; text-align: center; color: rgba(255,255,255,0.2); }
+
+    @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+    @media (max-width: 768px) { .dash-content { padding: 20px 16px 40px; } .pc-grid { grid-template-columns: 1fr; } .features-grid { grid-template-columns: 1fr; } .notif-panel { width: 100%; right: -100%; } }
+</style>
+
+<div class="cinematic-bg"></div>
+
+<div class="dash-topbar">
+    <div class="tb-left">
+        <span class="tb-logo">FMS</span>
+        <div class="tb-divider"></div>
+        <span class="tb-role">Level 01 · Student Portal</span>
+    </div>
+    <div class="tb-right">
+        <button class="notif-btn" id="notifToggle">
+            <i class="ph ph-bell"></i>
+            <span class="notif-badge {% if notif_count == 0 %}hidden{% endif %}" id="notifBadge">{{ notif_count }}</span>
+        </button>
+        <div class="tb-user">
+            <div class="user-avatar">{{ user.full_name[0] }}</div>
+            <span class="user-name">{{ user.full_name }}</span>
         </div>
+        <a href="{{ url_for('auth.logout') }}" class="logout-btn">Logout</a>
+    </div>
+</div>
 
-        <div class="feature-card disabled">
-            <h4>Assignments</h4>
-            <p>Track assignment status</p>
+<div class="notif-overlay" id="notifOverlay"></div>
+<div class="notif-panel" id="notifPanel">
+    <div class="np-header">
+        <h3>Notifications</h3>
+        <div style="display:flex; align-items:center; gap:12px;">
+            <button class="np-mark-all" id="markAllRead">Mark all read</button>
+            <button class="np-close" id="notifClose"><i class="ph ph-x"></i></button>
         </div>
+    </div>
+    <div class="np-list" id="notifList"><div class="np-empty">Loading...</div></div>
+</div>
 
-        <div class="feature-card disabled">
-            <h4>Resources</h4>
-            <p>Access study materials</p>
+<div class="dash-content">
+
+    {% if user.must_change_password %}
+    <div class="info-banner">
+        <i class="ph ph-shield-warning"></i>
+        <p>Your account was created by your faculty with a temporary password. Please change your password to secure your account.</p>
+    </div>
+    {% endif %}
+
+    <div class="welcome-section">
+        <h1>Welcome, <strong>{{ user.full_name }}</strong></h1>
+        <p class="welcome-sub">Your academic profile on the Faculty Management System</p>
+    </div>
+
+    <!-- Profile Card -->
+    <div class="section-title"><i class="ph ph-identification-card"></i>Academic Profile</div>
+    <div class="profile-card">
+        <div class="pc-grid">
+            <div class="pc-field">
+                <span class="pc-label">Full Name</span>
+                <span class="pc-value">{{ user.full_name }}</span>
+            </div>
+            <div class="pc-field">
+                <span class="pc-label">PIN Number</span>
+                <span class="pc-value highlight">{{ user.pin_number }}</span>
+            </div>
+            <div class="pc-field">
+                <span class="pc-label">Branch</span>
+                <span class="pc-value">{{ user.branch }}</span>
+            </div>
+            <div class="pc-field">
+                <span class="pc-label">Section</span>
+                <span class="pc-value">{{ user.section }}</span>
+            </div>
+            <div class="pc-field">
+                <span class="pc-label">Year</span>
+                <span class="pc-value">{{ user.year or '—' }}</span>
+            </div>
+            <div class="pc-field">
+                <span class="pc-label">Class Teacher</span>
+                <span class="pc-value">{{ user.faculty_id }}</span>
+            </div>
+            <div class="pc-field">
+                <span class="pc-label">Account Status</span>
+                <span class="pc-value {% if user.is_active %}status-active{% else %}status-pending{% endif %}">{% if user.is_active %}Active{% else %}Pending{% endif %}</span>
+            </div>
+            <div class="pc-field">
+                <span class="pc-label">Created Via</span>
+                <span class="pc-value">{{ user.created_via | title }}</span>
+            </div>
         </div>
+    </div>
 
-        <div class="feature-card disabled">
-            <h4>Progress Report</h4>
-            <p>Performance overview</p>
+    <!-- Student Features -->
+    <div class="section-title"><i class="ph ph-squares-four"></i>Available Features</div>
+    <div class="features-grid">
+        <div class="feature-card" style="--accent: #3b82f6;">
+            <span class="fc-badge">Active</span>
+            <div class="fc-icon"><i class="ph ph-user-circle"></i></div>
+            <div class="fc-name">ProfileHub</div>
+            <div class="fc-desc">View your academic profile</div>
         </div>
+        <div class="feature-card" style="--accent: #0ea5e9;">
+            <span class="fc-badge">Coming Soon</span>
+            <div class="fc-icon"><i class="ph ph-clipboard-text"></i></div>
+            <div class="fc-name">AttendEase</div>
+            <div class="fc-desc">View your attendance</div>
+        </div>
+        <div class="feature-card" style="--accent: #f59e0b;">
+            <span class="fc-badge">Coming Soon</span>
+            <div class="fc-icon"><i class="ph ph-exam"></i></div>
+            <div class="fc-name">AssignCheck</div>
+            <div class="fc-desc">View assignments & exams</div>
+        </div>
+        <div class="feature-card" style="--accent: #10b981;">
+            <span class="fc-badge">Active</span>
+            <div class="fc-icon"><i class="ph ph-bell-ringing"></i></div>
+            <div class="fc-name">NotifyBoard</div>
+            <div class="fc-desc">View notifications</div>
+        </div>
+        <div class="feature-card" style="--accent: #06b6d4;">
+            <span class="fc-badge">Coming Soon</span>
+            <div class="fc-icon"><i class="ph ph-folder-notch-open"></i></div>
+            <div class="fc-name">DocuVault</div>
+            <div class="fc-desc">Access shared documents</div>
+        </div>
+        <div class="feature-card" style="--accent: #ef4444;">
+            <span class="fc-badge">Coming Soon</span>
+            <div class="fc-icon"><i class="ph ph-calendar-check"></i></div>
+            <div class="fc-name">ExamScheduler</div>
+            <div class="fc-desc">View exam timetable</div>
+        </div>
+        <div class="feature-card" style="--accent: #14b8a6;">
+            <span class="fc-badge">Coming Soon</span>
+            <div class="fc-icon"><i class="ph ph-chats-circle"></i></div>
+            <div class="fc-name">DiscussionRoom</div>
+            <div class="fc-desc">Ask questions to faculty</div>
+        </div>
+        <div class="feature-card" style="--accent: #a855f7;">
+            <span class="fc-badge">Coming Soon</span>
+            <div class="fc-icon"><i class="ph ph-calendar-star"></i></div>
+            <div class="fc-name">EventPlanner</div>
+            <div class="fc-desc">View upcoming events</div>
+        </div>
+        <div class="feature-card" style="--accent: #f97316;">
+            <span class="fc-badge">Coming Soon</span>
+            <div class="fc-icon"><i class="ph ph-chart-line-up"></i></div>
+            <div class="fc-name">ProcessReport</div>
+            <div class="fc-desc">Track your performance</div>
+        </div>
+    </div>
 
-    </section>
-
-    <footer class="dashboard-footer">
-        <small>Read-only access • Contact faculty for updates</small>
-    </footer>
+    <div class="info-banner" style="animation-delay: 0.4s;">
+        <i class="ph ph-info"></i>
+        <p>Your data is managed by your class teacher. You cannot edit your academic records. If you see incorrect information, contact your class teacher directly.</p>
+    </div>
 
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const notifToggle = document.getElementById('notifToggle');
+    const notifPanel = document.getElementById('notifPanel');
+    const notifOverlay = document.getElementById('notifOverlay');
+    const notifClose = document.getElementById('notifClose');
+    const notifList = document.getElementById('notifList');
+    const notifBadge = document.getElementById('notifBadge');
+    const markAllBtn = document.getElementById('markAllRead');
+
+    function togglePanel() { notifPanel.classList.toggle('open'); notifOverlay.classList.toggle('open'); if (notifPanel.classList.contains('open')) loadNotifications(); }
+    notifToggle.addEventListener('click', togglePanel);
+    notifOverlay.addEventListener('click', togglePanel);
+    notifClose.addEventListener('click', togglePanel);
+
+    async function loadNotifications() {
+        try {
+            const res = await fetch('/api/notifications');
+            const data = await res.json();
+            notifBadge.textContent = data.unread_count;
+            if (data.unread_count === 0) notifBadge.classList.add('hidden'); else notifBadge.classList.remove('hidden');
+            if (data.notifications.length === 0) { notifList.innerHTML = '<div class="np-empty">No notifications yet</div>'; return; }
+            notifList.innerHTML = data.notifications.map(n => {
+                const catClass = 'cat-' + (n.category || 'info');
+                const readClass = n.is_read ? 'read' : 'unread';
+                const time = n.created_at ? new Date(n.created_at).toLocaleString() : '';
+                return `<div class="np-item ${readClass}" onclick="markRead(${n.id}, this)"><span class="np-item-cat ${catClass}">${n.category}</span><div class="np-item-title">${n.title}</div><div class="np-item-msg">${n.message}</div><div class="np-item-time">${time}</div></div>`;
+            }).join('');
+        } catch (e) { notifList.innerHTML = '<div class="np-empty">Error loading</div>'; }
+    }
+
+    window.markRead = async (id, el) => { await fetch(`/api/notifications/${id}/read`, { method: 'POST' }); el.classList.remove('unread'); el.classList.add('read'); const c = parseInt(notifBadge.textContent) - 1; notifBadge.textContent = Math.max(0, c); if (c <= 0) notifBadge.classList.add('hidden'); };
+    markAllBtn.addEventListener('click', async () => { await fetch('/api/notifications/read-all', { method: 'POST' }); document.querySelectorAll('.np-item.unread').forEach(el => { el.classList.remove('unread'); el.classList.add('read'); }); notifBadge.textContent = '0'; notifBadge.classList.add('hidden'); });
+    setInterval(async () => { try { const r = await fetch('/api/notifications/count'); const d = await r.json(); notifBadge.textContent = d.count; d.count > 0 ? notifBadge.classList.remove('hidden') : notifBadge.classList.add('hidden'); } catch(e) {} }, 30000);
+});
+</script>
 {% endblock %}

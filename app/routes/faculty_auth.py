@@ -1,7 +1,9 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify, session
 from app import db
 from app.models.faculty import Faculty
+from app.models.hod import HOD
 from app.utils.audit import log_action
+from app.utils.notification_service import notify_hod_new_faculty
 
 faculty_auth_bp = Blueprint("faculty_auth", __name__)
 
@@ -26,7 +28,7 @@ def faculty_gateway():
 @faculty_auth_bp.route("/faculty/register", methods=["GET", "POST"])
 def faculty_register():
     if request.method == "POST":
-        
+
         # 1. Safely extract all fields
         full_name = request.form.get("full_name", "").strip()
         department = request.form.get("department", "").strip()
@@ -44,7 +46,7 @@ def faculty_register():
         # 3. Validation: Password Match & Length
         if password != confirm_password:
             return jsonify({"status": "error", "message": "Passwords mismatch. Please re-enter."})
-            
+
         if len(password) < 6:
             return jsonify({"status": "error", "message": "Security Policy: Password must be at least 6 characters."})
 
@@ -61,14 +63,22 @@ def faculty_register():
             faculty_id=faculty_id,
             full_name=full_name,
             department=department,
-            section=section,
+            section=section.upper(),
+            year=int(year) if year else None,
             hod_name=hod_name,
             total_students=int(total_students),
-            approved=False  # Security Requirement: Force pending approval state
+            approved=False
         )
         faculty.set_password(password)
-        
+
         db.session.add(faculty)
+        db.session.flush()  # Get the faculty.id before commit
+
+        # 7. Notify HOD(s) of this department
+        hods = HOD.query.filter_by(department=department).all()
+        for hod in hods:
+            notify_hod_new_faculty(hod, faculty)
+
         db.session.commit()
 
         log_action(
@@ -92,8 +102,12 @@ def faculty_register():
 def faculty_login():
     if request.method == "POST":
 
-        faculty_id = request.form["faculty_id"]
-        password = request.form["password"]
+        faculty_id = request.form.get("faculty_id", "").strip()
+        password = request.form.get("password", "")
+
+        if not faculty_id or not password:
+            flash("Faculty ID and Password are required", "error")
+            return redirect(url_for("faculty_auth.faculty_login"))
 
         faculty = Faculty.query.filter_by(faculty_id=faculty_id).first()
 
@@ -122,6 +136,7 @@ def faculty_login():
             user_id=faculty.faculty_id
         )
 
-        return redirect(url_for("faculty.upload_page"))
+        # Redirect to faculty dashboard instead of upload page
+        return redirect(url_for("central_dashboard.central_dashboard"))
 
     return render_template("auth/faculty_login.html")

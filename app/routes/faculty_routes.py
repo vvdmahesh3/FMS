@@ -1,11 +1,23 @@
-from flask import Blueprint, render_template, request, jsonify, redirect, url_for, session
+from flask import Blueprint, render_template, request, jsonify, redirect, url_for, session, flash
 from app import db
 import secrets
 from app.models.student import Student
 from app.models.faculty import Faculty
+from app.models.hod import HOD
+from app.models.cross_section_request import CrossSectionRequest
 from app.utils.student_parser import parse_student_file
 from app.utils.access_control import require_role
 from app.utils.audit import log_action
+from app.utils.notification_service import (
+    notify_student_profile_created,
+    notify_student_approved,
+    notify_student_rejected,
+    notify_cross_section_request,
+    notify_cross_section_response,
+    notify_hod_cross_section,
+    notify_faculty_upload_reminder,
+)
+from datetime import datetime
 
 faculty_bp = Blueprint("faculty", __name__)
 
@@ -23,10 +35,8 @@ def upload_page():
         return redirect(url_for("faculty_auth.faculty_login"))
 
     if not faculty.approved:
-        return render_template(
-            "auth/pending_approval.html",
-            message="Your account is pending HOD approval."
-        )
+        flash("Your account is pending HOD approval.", "warning")
+        return redirect(url_for("faculty_auth.faculty_login"))
 
     # Fetch pending manual registrations
     pending_students = Student.query.filter_by(
@@ -41,7 +51,7 @@ def upload_page():
     )
 
 # =============================
-# UPLOAD STUDENTS
+# UPLOAD STUDENTS (with notifications)
 # =============================
 @faculty_bp.route("/faculty/upload-students", methods=["POST"])
 @require_role("faculty", permission="upload_students")
@@ -95,13 +105,22 @@ def upload_students():
                 is_pending=False,
                 must_change_password=True
             )
-            
+
             # Generate random secure temporary password
             temp_password = secrets.token_hex(4)  # 8 characters long
             student.set_password(temp_password)
 
             db.session.add(student)
+            db.session.flush()  # Get the student.id
+
+            # Notify student about profile creation
+            notify_student_profile_created(student, faculty)
+
             inserted += 1
+
+        # Mark faculty as having uploaded
+        faculty.has_uploaded_students = True
+        faculty.last_upload_at = datetime.utcnow()
 
         db.session.commit()
 
@@ -137,35 +156,186 @@ def upload_students():
 
 
 # =============================
-# APPROVE / REJECT STUDENTS
+# APPROVE STUDENT (with notification)
 # =============================
 @faculty_bp.route("/faculty/approve-student/<int:student_id>", methods=["POST"])
 @require_role("faculty")
 def approve_student(student_id):
     faculty_id = session.get("faculty_id")
+    faculty = Faculty.query.filter_by(faculty_id=faculty_id).first()
     student = Student.query.filter_by(id=student_id, faculty_id=faculty_id, is_pending=True).first()
-    
-    if student:
+
+    if student and faculty:
         student.is_pending = False
         student.is_active = True
+
+        notify_student_approved(student, faculty)
         db.session.commit()
-        from flask import flash
+
         flash(f"Student {student.full_name} ({student.pin_number}) approved.", "success")
         log_action("STUDENT_APPROVED", "faculty", student.pin_number)
-        
+
     return redirect(url_for("faculty.upload_page"))
 
+
+# =============================
+# REJECT STUDENT (with notification)
+# =============================
 @faculty_bp.route("/faculty/reject-student/<int:student_id>", methods=["POST"])
 @require_role("faculty")
 def reject_student(student_id):
     faculty_id = session.get("faculty_id")
+    faculty = Faculty.query.filter_by(faculty_id=faculty_id).first()
     student = Student.query.filter_by(id=student_id, faculty_id=faculty_id, is_pending=True).first()
-    
-    if student:
-        db.session.delete(student)
+
+    if student and faculty:
+        notify_student_rejected(student, faculty)
         db.session.commit()
-        from flask import flash
+
         flash(f"Registration for {student.full_name} rejected.", "error")
         log_action("STUDENT_REJECTED", "faculty", student.pin_number)
-        
+
+        db.session.delete(student)
+        db.session.commit()
+
     return redirect(url_for("faculty.upload_page"))
+
+
+# =============================
+# CROSS-SECTION: SEND REQUEST
+# =============================
+@faculty_bp.route("/faculty/request-access", methods=["POST"])
+@require_role("faculty")
+def request_cross_section():
+    faculty_id = session.get("faculty_id")
+    requester = Faculty.query.filter_by(faculty_id=faculty_id).first()
+
+    if not requester:
+        return jsonify({"status": "error", "message": "Faculty not found"}), 404
+
+    target_fid = request.form.get("target_faculty_id", "").strip()
+    reason = request.form.get("reason", "").strip()
+
+    target = Faculty.query.filter_by(faculty_id=target_fid).first()
+    if not target:
+        return jsonify({"status": "error", "message": "Target faculty not found"}), 404
+
+    if target.faculty_id == requester.faculty_id:
+        return jsonify({"status": "error", "message": "Cannot request your own section"}), 400
+
+    # Check if request already exists
+    existing = CrossSectionRequest.query.filter_by(
+        requester_faculty_id=requester.faculty_id,
+        target_faculty_id=target.faculty_id
+    ).first()
+
+    if existing:
+        return jsonify({"status": "error", "message": f"Request already {existing.status}"}), 400
+
+    req = CrossSectionRequest(
+        requester_faculty_id=requester.faculty_id,
+        requester_department=requester.department,
+        requester_section=requester.section,
+        target_faculty_id=target.faculty_id,
+        target_department=target.department,
+        target_section=target.section,
+        reason=reason,
+        status="pending"
+    )
+    db.session.add(req)
+
+    # Notify target faculty
+    notify_cross_section_request(target, requester)
+
+    db.session.commit()
+
+    log_action(
+        action=f"CROSS_SECTION_REQUEST ({requester.section}→{target.section})",
+        role="faculty",
+        user_id=requester.faculty_id
+    )
+
+    return jsonify({"status": "success", "message": "Request sent"})
+
+
+# =============================
+# CROSS-SECTION: RESPOND
+# =============================
+@faculty_bp.route("/faculty/respond-access/<int:req_id>", methods=["POST"])
+@require_role("faculty")
+def respond_cross_section(req_id):
+    faculty_id = session.get("faculty_id")
+    action = request.form.get("action", "").strip()  # "approve" or "reject"
+
+    cross_req = CrossSectionRequest.query.filter_by(
+        id=req_id,
+        target_faculty_id=faculty_id,
+        status="pending"
+    ).first()
+
+    if not cross_req:
+        flash("Request not found or already processed.", "error")
+        return redirect("/dashboard")
+
+    requester = Faculty.query.filter_by(faculty_id=cross_req.requester_faculty_id).first()
+    target = Faculty.query.filter_by(faculty_id=faculty_id).first()
+
+    if action == "approve":
+        cross_req.approve()
+        accepted = True
+    else:
+        cross_req.reject()
+        accepted = False
+
+    # Notify requester of response
+    notify_cross_section_response(requester, target, accepted)
+
+    # Notify HOD about this cross-section event
+    hods = HOD.query.filter_by(department=target.department).all()
+    for hod in hods:
+        notify_hod_cross_section(hod, requester, target, action)
+
+    cross_req.hod_notified = True
+    db.session.commit()
+
+    log_action(
+        action=f"CROSS_SECTION_{action.upper()} ({cross_req.requester_section}→{cross_req.target_section})",
+        role="faculty",
+        user_id=faculty_id
+    )
+
+    flash(f"Cross-section request {action}d.", "success" if accepted else "info")
+    return redirect("/dashboard")
+
+
+# =============================
+# CROSS-SECTION: VIEW STUDENTS (read-only)
+# =============================
+@faculty_bp.route("/faculty/view-section/<string:target_faculty_id>")
+@require_role("faculty")
+def view_cross_section_students(target_faculty_id):
+    faculty_id = session.get("faculty_id")
+
+    # Check if access was granted
+    access = CrossSectionRequest.query.filter_by(
+        requester_faculty_id=faculty_id,
+        target_faculty_id=target_faculty_id,
+        status="approved"
+    ).first()
+
+    if not access:
+        flash("Access denied. You don't have permission to view this section.", "error")
+        return redirect("/dashboard")
+
+    target = Faculty.query.filter_by(faculty_id=target_faculty_id).first()
+    students = Student.query.filter_by(
+        faculty_id=target_faculty_id,
+        is_active=True
+    ).all()
+
+    return render_template(
+        "dashboard/cross_section_view.html",
+        target_faculty=target,
+        students=students,
+        read_only=True
+    )

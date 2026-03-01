@@ -56,7 +56,7 @@ def hod_login():
             user_id=hod.id
         )
 
-        return redirect("/dashboard")
+        return redirect(url_for("central_dashboard.central_dashboard"))
 
     return render_template("auth/hod_login.html")
 
