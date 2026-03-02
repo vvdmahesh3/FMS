@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    body { margin: 0; background-color: #050505 !important; font-family: 'Inter', system-ui, -apple-system, sans-serif; color: #fff; overflow-x: hidden; }
+    .bg-blobs { display: none !important; }
+    main { width: 100%; min-height: 100vh; z-index: 1; }
+
+    .cinematic-bg { position: fixed; inset: 0; z-index: -1; background: #050505; }
+    .cinematic-bg::before { content: ""; position: fixed; inset: 0; background: radial-gradient(circle at 20% 10%, rgba(168,85,247,0.08), transparent 50%), radial-gradient(circle at 80% 90%, rgba(59,130,246,0.05), transparent 50%); pointer-events: none; }
+    .cinematic-bg::after { content: ''; position: fixed; inset: 0; opacity: 0.02; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); pointer-events: none; mix-blend-mode: overlay; }
+
+    .dash-topbar { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 12px 32px; background: rgba(5,5,5,0.65); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.04); }
+    .tb-left { display: flex; align-items: center; gap: 14px; }
+    .tb-logo { font-size: 0.64rem; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: #a855f7; }
+    .tb-divider { width: 1px; height: 18px; background: rgba(255,255,255,0.08); }
+    .tb-role { font-size: 0.64rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.35); }
+    .tb-right { display: flex; align-items: center; gap: 18px; }
+    .logout-btn { padding: 6px 14px; background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.12); border-radius: 8px; color: #fca5a5; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; text-decoration: none; transition: all 300ms ease; }
+    .logout-btn:hover { background: rgba(239,68,68,0.12); }
+
+    .dash-content { max-width: 900px; margin: 0 auto; padding: 32px 28px 60px; }
+    .welcome-section { margin-bottom: 20px; }
+    .welcome-section h1 { font-size: 1.6rem; font-weight: 300; margin: 0 0 6px; }
+    .welcome-section h1 strong { font-weight: 700; color: #a855f7; }
+    .welcome-sub { font-size: 0.82rem; color: rgba(255,255,255,0.4); margin: 0; }
+
+    .card { background: rgba(15,23,42,0.96); border-radius: 18px; border: 1px solid rgba(55,65,81,0.7); padding: 18px 20px; box-shadow: 0 18px 40px rgba(0,0,0,0.5); }
+    .card-title { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(148,163,184,0.9); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .card-title i { color: #a855f7; font-size: 0.9rem; }
+
+    .event-list { display: flex; flex-direction: column; gap: 10px; max-height: 460px; overflow: auto; }
+    .ev-card { background: rgba(15,23,42,0.96); border-radius: 14px; border: 1px solid rgba(55,65,81,0.7); padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .ev-main { display: flex; flex-direction: column; gap: 4px; }
+    .ev-title { font-size: 0.86rem; font-weight: 600; color: rgba(248,250,252,0.95); }
+    .ev-meta { font-size: 0.7rem; color: rgba(148,163,184,0.9); }
+
+    @media (max-width: 900px) {
+        .dash-content { padding: 20px 16px 40px; }
+    }
+</style>
+
+<div class="cinematic-bg"></div>
+
+<div class="dash-topbar">
+    <div class="tb-left">
+        <span class="tb-logo">FMS</span>
+        <div class="tb-divider"></div>
+        <span class="tb-role">EventPlanner · Student</span>
+    </div>
+    <div class="tb-right">
+        <a href="{{ url_for('central_dashboard.central_dashboard') }}" class="logout-btn" style="background: transparent; border-color: rgba(148,163,184,0.6); color:#e5e7eb;">Back</a>
+        <a href="{{ url_for('auth.logout') }}" class="logout-btn">Logout</a>
+    </div>
+</div>
+
+<div class="dash-content">
+    <div class="welcome-section">
+        <h1>Upcoming events, <strong>{{ user.full_name }}</strong></h1>
+        <p class="welcome-sub">Keep track of important class and department events.</p>
+    </div>
+
+    <div class="card">
+        <div class="card-title"><i class="ph ph-calendar-star"></i>Events</div>
+        <div class="event-list">
+            {% if events %}
+                {% for e in events %}
+                <div class="ev-card">
+                    <div class="ev-main">
+                        <div class="ev-title">{{ e.title }}</div>
+                        <div class="ev-meta">
+                            {{ e.event_date.strftime('%d %b %Y') }}
+                            {% if e.start_time %} · {{ e.start_time.strftime('%I:%M %p') }}{% endif %}
+                        </div>
+                        {% if e.description %}
+                        <div class="ev-meta">{{ e.description }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+            <div style="padding: 18px; font-size:0.84rem; color: rgba(148,163,184,0.9); text-align:center;">
+                No events have been scheduled yet.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

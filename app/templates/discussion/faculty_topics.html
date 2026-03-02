@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    body { margin: 0; background-color: #050505 !important; font-family: 'Inter', system-ui, -apple-system, sans-serif; color: #fff; overflow-x: hidden; }
+    .bg-blobs { display: none !important; }
+    main { width: 100%; min-height: 100vh; z-index: 1; }
+
+    .cinematic-bg { position: fixed; inset: 0; z-index: -1; background: #050505; }
+    .cinematic-bg::before { content: ""; position: fixed; inset: 0; background: radial-gradient(circle at 20% 10%, rgba(20,184,166,0.08), transparent 50%), radial-gradient(circle at 80% 90%, rgba(56,189,248,0.05), transparent 50%); pointer-events: none; }
+    .cinematic-bg::after { content: ''; position: fixed; inset: 0; opacity: 0.02; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); pointer-events: none; mix-blend-mode: overlay; }
+
+    .dash-topbar { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 12px 32px; background: rgba(5,5,5,0.65); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.04); }
+    .tb-left { display: flex; align-items: center; gap: 14px; }
+    .tb-logo { font-size: 0.64rem; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: #22c55e; }
+    .tb-divider { width: 1px; height: 18px; background: rgba(255,255,255,0.08); }
+    .tb-role { font-size: 0.64rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.35); }
+    .tb-right { display: flex; align-items: center; gap: 18px; }
+    .logout-btn { padding: 6px 14px; background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.12); border-radius: 8px; color: #fca5a5; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; text-decoration: none; transition: all 300ms ease; }
+    .logout-btn:hover { background: rgba(239,68,68,0.12); }
+
+    .dash-content { max-width: 1050px; margin: 0 auto; padding: 32px 28px 60px; }
+    .page-header { margin-bottom: 24px; display: flex; justify-content: space-between; gap: 16px; align-items: flex-end; }
+    .ph-title { font-size: 1.5rem; font-weight: 400; color: rgba(255,255,255,0.95); }
+    .ph-title span { color: #22c55e; font-weight: 600; }
+    .ph-sub { font-size: 0.8rem; color: rgba(148,163,184,0.9); margin-top: 6px; }
+    .ph-meta { font-size: 0.7rem; color: rgba(148,163,184,0.9); text-align: right; }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr); gap: 18px; align-items: flex-start; }
+    .card { background: rgba(15,23,42,0.96); border-radius: 18px; border: 1px solid rgba(55,65,81,0.7); padding: 18px 20px; box-shadow: 0 18px 40px rgba(0,0,0,0.5); }
+    .card-title { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(148,163,184,0.9); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .card-title i { color: #22c55e; font-size: 0.9rem; }
+
+    .form-group { margin-bottom: 10px; }
+    .form-label { font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(148,163,184,0.9); margin-bottom: 4px; display: block; }
+    .form-input { width: 100%; background: rgba(15,23,42,0.9); border-radius: 10px; border: 1px solid rgba(75,85,99,0.9); color: #e5e7eb; font-size: 0.78rem; padding: 7px 10px; }
+    .btn-primary { width: 100%; margin-top: 8px; padding: 9px 16px; border-radius: 10px; border: 1px solid rgba(34,197,94,0.7); background: linear-gradient(135deg, #22c55e, #22d3ee); color: #022c22; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; cursor: pointer; }
+    .btn-primary:hover { filter: brightness(1.05); }
+
+    .topic-list { display: flex; flex-direction: column; gap: 10px; max-height: 420px; overflow: auto; }
+    .topic-card { background: rgba(15,23,42,0.96); border-radius: 14px; border: 1px solid rgba(55,65,81,0.7); padding: 14px 16px; cursor: pointer; text-decoration: none; color: inherit; transition: all 200ms ease; }
+    .topic-card:hover { border-color: rgba(34,197,94,0.7); background: rgba(21,24,40,0.98); }
+    .topic-title { font-size: 0.9rem; font-weight: 600; color: rgba(248,250,252,0.95); margin-bottom: 4px; }
+    .topic-meta { font-size: 0.7rem; color: rgba(148,163,184,0.9); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+    .empty { padding: 18px; font-size: 0.84rem; color: rgba(148,163,184,0.9); text-align: center; }
+
+    @media (max-width: 900px) {
+        .dash-content { padding: 20px 16px 40px; }
+        .layout { grid-template-columns: minmax(0, 1fr); }
+        .page-header { flex-direction: column; align-items: flex-start; }
+        .ph-meta { text-align: left; }
+    }
+</style>
+
+<div class="cinematic-bg"></div>
+
+<div class="dash-topbar">
+    <div class="tb-left">
+        <span class="tb-logo">FMS</span>
+        <div class="tb-divider"></div>
+        <span class="tb-role">DiscussionRoom · Faculty</span>
+    </div>
+    <div class="tb-right">
+        <a href="{{ url_for('central_dashboard.central_dashboard') }}" class="logout-btn" style="background: transparent; border-color: rgba(148,163,184,0.6); color:#e5e7eb;">Back</a>
+        <a href="{{ url_for('auth.logout') }}" class="logout-btn">Logout</a>
+    </div>
+</div>
+
+<div class="dash-content">
+    <div class="page-header">
+        <div>
+            <div class="ph-title">Discussion space for <span>Section {{ user.section }}</span></div>
+            <div class="ph-sub">Create topics for doubts, exam prep, project discussions and let your class collaborate.</div>
+        </div>
+        <div class="ph-meta">
+            {{ user.full_name }} · {{ user.faculty_id }}<br>
+            {{ user.department }}
+        </div>
+    </div>
+
+    <div class="layout">
+        <div class="card">
+            <div class="card-title"><i class="ph ph-plus-circle"></i>Create Topic</div>
+            <form method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-group">
+                    <label class="form-label">Topic title</label>
+                    <input type="text" name="title" class="form-input" placeholder="e.g. Doubts for Assignment 3, Midterm prep for DBMS">
+                </div>
+                <button type="submit" class="btn-primary">Create Topic</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-title"><i class="ph ph-chats-circle"></i>Active Topics</div>
+            {% if topics %}
+            <div class="topic-list">
+                {% for t in topics %}
+                <a href="{{ url_for('discussion.discussion_thread', topic_id=t.id) }}" class="topic-card">
+                    <div class="topic-title">{{ t.title }}</div>
+                    <div class="topic-meta">
+                        <span>Created by {{ t.created_by_name }} ({{ t.created_by_role|capitalize }})</span>
+                        <span>{{ t.created_at.strftime('%d %b %Y, %I:%M %p') }}</span>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty">No topics created yet. Start the first discussion for your class.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

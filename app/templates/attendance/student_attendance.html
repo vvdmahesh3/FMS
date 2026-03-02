@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    body { margin: 0; background-color: #050505 !important; font-family: 'Inter', system-ui, -apple-system, sans-serif; color: #fff; overflow-x: hidden; }
+    .bg-blobs { display: none !important; }
+    main { width: 100%; min-height: 100vh; z-index: 1; }
+
+    .cinematic-bg { position: fixed; inset: 0; z-index: -1; background: #050505; }
+    .cinematic-bg::before { content: ""; position: fixed; inset: 0; background: radial-gradient(circle at 20% 10%, rgba(59,130,246,0.08), transparent 50%), radial-gradient(circle at 80% 90%, rgba(37,99,235,0.05), transparent 50%); pointer-events: none; }
+    .cinematic-bg::after { content: ''; position: fixed; inset: 0; opacity: 0.02; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); pointer-events: none; mix-blend-mode: overlay; }
+
+    .dash-topbar { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 12px 32px; background: rgba(5,5,5,0.65); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.04); }
+    .tb-left { display: flex; align-items: center; gap: 14px; }
+    .tb-logo { font-size: 0.64rem; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: #60a5fa; }
+    .tb-divider { width: 1px; height: 18px; background: rgba(255,255,255,0.08); }
+    .tb-role { font-size: 0.64rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.35); }
+    .tb-right { display: flex; align-items: center; gap: 18px; }
+    .logout-btn { padding: 6px 14px; background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.12); border-radius: 8px; color: #fca5a5; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; text-decoration: none; transition: all 300ms ease; }
+    .logout-btn:hover { background: rgba(239,68,68,0.12); }
+
+    .dash-content { max-width: 900px; margin: 0 auto; padding: 32px 28px 60px; }
+
+    .welcome-section { margin-bottom: 24px; }
+    .welcome-section h1 { font-size: 1.6rem; font-weight: 300; margin: 0 0 6px; }
+    .welcome-section h1 strong { font-weight: 700; color: #60a5fa; }
+    .welcome-sub { font-size: 0.82rem; color: rgba(255,255,255,0.35); margin: 0; }
+
+    .summary-card { background: rgba(15,23,42,0.9); border-radius: 18px; border: 1px solid rgba(55,65,81,0.7); padding: 20px 22px; margin-bottom: 26px; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; }
+    .summary-item { display: flex; flex-direction: column; gap: 4px; }
+    .summary-label { font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(148,163,184,0.9); }
+    .summary-value { font-size: 1.4rem; font-weight: 700; color: rgba(248,250,252,0.95); }
+    .summary-value.green { color: #6ee7b7; }
+    .summary-value.red { color: #fecaca; }
+    .summary-value.amber { color: #facc15; }
+
+    .section-title { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(255,255,255,0.2); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.04); display: flex; align-items: center; gap: 8px; }
+    .section-title i { color: rgba(59,130,246,0.4); font-size: 0.85rem; }
+
+    .table-wrapper { max-height: 420px; overflow: auto; border-radius: 14px; border: 1px solid rgba(30,64,175,0.4); background: rgba(15,23,42,0.9); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    thead { background: linear-gradient(to right, rgba(37,99,235,0.4), rgba(59,130,246,0.3)); position: sticky; top: 0; z-index: 1; }
+    th, td { padding: 9px 12px; text-align: left; white-space: nowrap; }
+    th { font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(226,232,240,0.95); border-bottom: 1px solid rgba(15,23,42,0.9); }
+    tbody tr:nth-child(even) { background: rgba(15,23,42,0.95); }
+    tbody tr:nth-child(odd) { background: rgba(15,23,42,0.9); }
+    tbody tr:hover { background: rgba(30,64,175,0.4); }
+    td { color: rgba(226,232,240,0.92); border-bottom: 1px solid rgba(30,64,175,0.4); }
+
+    .status-pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+    .status-pill.present { background: rgba(22,163,74,0.25); color: #bbf7d0; }
+    .status-pill.absent { background: rgba(220,38,38,0.35); color: #fecaca; }
+    .status-pill.leave { background: rgba(202,138,4,0.35); color: #fef3c7; }
+
+    .empty-state { padding: 24px; text-align: center; font-size: 0.85rem; color: rgba(148,163,184,0.9); }
+
+    .export-row { margin-top: 16px; display: flex; justify-content: flex-end; }
+    .export-btn { padding: 8px 16px; border-radius: 8px; border: 1px solid rgba(59,130,246,0.5); background: rgba(15,23,42,0.9); color: #bfdbfe; font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+    .export-btn:hover { background: rgba(37,99,235,0.6); color: #eff6ff; }
+
+    @media (max-width: 768px) {
+        .dash-content { padding: 20px 16px 40px; }
+        .summary-card { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+</style>
+
+<div class="cinematic-bg"></div>
+
+<div class="dash-topbar">
+    <div class="tb-left">
+        <span class="tb-logo">FMS</span>
+        <div class="tb-divider"></div>
+        <span class="tb-role">AttendEase · My Attendance</span>
+    </div>
+    <div class="tb-right">
+        <a href="{{ url_for('central_dashboard.central_dashboard') }}" class="logout-btn" style="background: transparent; border-color: rgba(148,163,184,0.5); color:#e5e7eb;">Back</a>
+        <a href="{{ url_for('auth.logout') }}" class="logout-btn">Logout</a>
+    </div>
+</div>
+
+<div class="dash-content">
+    <div class="welcome-section">
+        <h1>Attendance summary, <strong>{{ user.full_name }}</strong></h1>
+        <p class="welcome-sub">Quick view of your presence across classes.</p>
+    </div>
+
+    <div class="summary-card">
+        <div class="summary-item">
+            <span class="summary-label">Total Days</span>
+            <span class="summary-value">{{ total_days }}</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">Present</span>
+            <span class="summary-value green">{{ present_days }}</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">Absent</span>
+            <span class="summary-value red">{{ absent_days }}</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">Leave</span>
+            <span class="summary-value amber">{{ leave_days }}</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">Attendance %</span>
+            <span class="summary-value green">{{ '%.2f'|format(attendance_percent) }}%</span>
+        </div>
+    </div>
+
+    <div class="section-title"><i class="ph ph-calendar-check"></i>Detailed History</div>
+    <div class="table-wrapper">
+        {% if records %}
+        <table>
+            <thead>
+                <tr>
+                    <th style="min-width: 80px;">Date</th>
+                    <th style="min-width: 110px;">Status</th>
+                    <th style="min-width: 240px;">Note</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in records %}
+                <tr>
+                    <td>{{ r.attendance_date.strftime('%d %b %Y') }}</td>
+                    <td>
+                        <span class="status-pill {{ r.status }}">
+                            {{ r.status|capitalize }}
+                        </span>
+                    </td>
+                    <td>{{ r.note or '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            No attendance has been recorded for you yet. Once your faculty starts using AttendEase, your history will appear here.
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="export-row">
+        <button type="button" class="export-btn" onclick="window.print()">Download / Print</button>
+    </div>
+</div>
+{% endblock %}
+

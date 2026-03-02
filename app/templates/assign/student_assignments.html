@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    body { margin: 0; background-color: #050505 !important; font-family: 'Inter', system-ui, -apple-system, sans-serif; color: #fff; overflow-x: hidden; }
+    .bg-blobs { display: none !important; }
+    main { width: 100%; min-height: 100vh; z-index: 1; }
+
+    .cinematic-bg { position: fixed; inset: 0; z-index: -1; background: #050505; }
+    .cinematic-bg::before { content: ""; position: fixed; inset: 0; background: radial-gradient(circle at 20% 10%, rgba(59,130,246,0.08), transparent 50%), radial-gradient(circle at 80% 90%, rgba(37,99,235,0.05), transparent 50%); pointer-events: none; }
+    .cinematic-bg::after { content: ''; position: fixed; inset: 0; opacity: 0.02; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); pointer-events: none; mix-blend-mode: overlay; }
+
+    .dash-topbar { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 12px 32px; background: rgba(5,5,5,0.65); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.04); }
+    .tb-left { display: flex; align-items: center; gap: 14px; }
+    .tb-logo { font-size: 0.64rem; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: #60a5fa; }
+    .tb-divider { width: 1px; height: 18px; background: rgba(255,255,255,0.08); }
+    .tb-role { font-size: 0.64rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.35); }
+    .tb-right { display: flex; align-items: center; gap: 18px; }
+    .logout-btn { padding: 6px 14px; background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.12); border-radius: 8px; color: #fca5a5; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; text-decoration: none; transition: all 300ms ease; }
+    .logout-btn:hover { background: rgba(239,68,68,0.12); }
+
+    .dash-content { max-width: 950px; margin: 0 auto; padding: 32px 28px 60px; }
+    .welcome-section { margin-bottom: 24px; }
+    .welcome-section h1 { font-size: 1.6rem; font-weight: 300; margin: 0 0 6px; }
+    .welcome-section h1 strong { font-weight: 700; color: #60a5fa; }
+    .welcome-sub { font-size: 0.82rem; color: rgba(255,255,255,0.35); margin: 0; }
+
+    .summary-card { background: rgba(15,23,42,0.9); border-radius: 18px; border: 1px solid rgba(55,65,81,0.7); padding: 18px 20px; margin-bottom: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+    .summary-item { display: flex; flex-direction: column; gap: 4px; }
+    .summary-label { font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(148,163,184,0.9); }
+    .summary-value { font-size: 1.3rem; font-weight: 700; color: rgba(248,250,252,0.96); }
+
+    .section-title { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(255,255,255,0.2); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.04); display: flex; align-items: center; gap: 8px; }
+    .section-title i { color: rgba(59,130,246,0.4); font-size: 0.85rem; }
+
+    .card { background: rgba(15,23,42,0.96); border-radius: 18px; border: 1px solid rgba(55,65,81,0.7); padding: 18px 20px; box-shadow: 0 18px 40px rgba(0,0,0,0.5); }
+    .table-wrapper { max-height: 460px; overflow: auto; border-radius: 14px; border: 1px solid rgba(30,64,175,0.45); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    thead { background: linear-gradient(to right, rgba(59,130,246,0.4), rgba(37,99,235,0.35)); position: sticky; top: 0; z-index: 1; }
+    th, td { padding: 9px 11px; text-align: left; white-space: nowrap; }
+    th { font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(248,250,252,0.96); border-bottom: 1px solid rgba(15,23,42,0.9); }
+    tbody tr:nth-child(even) { background: rgba(15,23,42,0.97); }
+    tbody tr:nth-child(odd) { background: rgba(15,23,42,0.9); }
+    tbody tr:hover { background: rgba(30,64,175,0.4); }
+    td { color: rgba(226,232,240,0.92); border-bottom: 1px solid rgba(30,64,175,0.4); }
+
+    .status-select { background: rgba(15,23,42,0.95); border-radius: 999px; border: 1px solid rgba(55,65,81,0.9); color: #e5e7eb; font-size: 0.74rem; padding: 5px 10px; }
+    .note-input { width: 100%; background: rgba(15,23,42,0.9); border-radius: 8px; border: 1px solid rgba(75,85,99,0.9); padding: 6px 8px; font-size: 0.76rem; color: #e5e7eb; }
+
+    .actions-row { margin-top: 14px; display: flex; justify-content: flex-end; }
+    .btn-primary { padding: 8px 18px; border-radius: 10px; border: 1px solid rgba(59,130,246,0.7); background: linear-gradient(135deg, #2563eb, #60a5fa); color: #eff6ff; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; }
+    .btn-primary:hover { filter: brightness(1.05); }
+
+    @media (max-width: 900px) {
+        .dash-content { padding: 20px 16px 40px; }
+        .summary-card { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+</style>
+
+<div class="cinematic-bg"></div>
+
+<div class="dash-topbar">
+    <div class="tb-left">
+        <span class="tb-logo">FMS</span>
+        <div class="tb-divider"></div>
+        <span class="tb-role">AssignCheck · My Assignments</span>
+    </div>
+    <div class="tb-right">
+        <a href="{{ url_for('central_dashboard.central_dashboard') }}" class="logout-btn" style="background: transparent; border-color: rgba(148,163,184,0.6); color:#e5e7eb;">Back</a>
+        <a href="{{ url_for('auth.logout') }}" class="logout-btn">Logout</a>
+    </div>
+</div>
+
+<div class="dash-content">
+    <div class="welcome-section">
+        <h1>Assignments, <strong>{{ user.full_name }}</strong></h1>
+        <p class="welcome-sub">Track and update the status of your current assignments.</p>
+    </div>
+
+    {% set total = assignments|length %}
+    {% set pending = 0 %}
+    {% set submitted = 0 %}
+    {% for a in assignments %}
+        {% set s = subs_by_assignment.get(a.id) %}
+        {% if s and s.status == 'submitted' %}
+            {% set submitted = submitted + 1 %}
+        {% elif not s or s.status in ['pending', 'in_progress'] %}
+            {% set pending = pending + 1 %}
+        {% endif %}
+    {% endfor %}
+
+    <div class="summary-card">
+        <div class="summary-item">
+            <span class="summary-label">Total Assignments</span>
+            <span class="summary-value">{{ total }}</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">Submitted</span>
+            <span class="summary-value">{{ submitted }}</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">Pending / In Progress</span>
+            <span class="summary-value">{{ pending }}</span>
+        </div>
+    </div>
+
+    <div class="section-title"><i class="ph ph-clipboard-text"></i>My Assignments</div>
+
+    <form method="post" class="card">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="table-wrapper">
+            {% if assignments %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Title</th>
+                        <th>Due</th>
+                        <th>Status</th>
+                        <th>Remark (optional)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in assignments %}
+                    {% set sub = subs_by_assignment.get(a.id) %}
+                    <tr>
+                        <td>{{ a.subject }}</td>
+                        <td>{{ a.title }}</td>
+                        <td>{{ a.due_date.strftime('%d %b %Y') }}</td>
+                        <td>
+                            <select name="status_{{ a.id }}" class="status-select">
+                                {% set current = sub.status if sub else 'pending' %}
+                                <option value="pending" {% if current == 'pending' %}selected{% endif %}>Pending</option>
+                                <option value="in_progress" {% if current == 'in_progress' %}selected{% endif %}>In progress</option>
+                                <option value="submitted" {% if current == 'submitted' %}selected{% endif %}>Submitted</option>
+                                <option value="not_submitted" {% if current == 'not_submitted' %}selected{% endif %}>Not submitted</option>
+                            </select>
+                        </td>
+                        <td>
+                            <input type="text" name="remark_{{ a.id }}" value="{{ sub.remark if sub else '' }}" class="note-input" placeholder="e.g., Submitted offline to faculty">
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div style="padding: 20px; text-align:center; font-size:0.85rem; color: rgba(148,163,184,0.9);">
+                No assignments have been published yet by your faculty.
+            </div>
+            {% endif %}
+        </div>
+
+        {% if assignments %}
+        <div class="actions-row">
+            <button type="submit" class="btn-primary">Update Status</button>
+        </div>
+        {% endif %}
+    </form>
+</div>
+{% endblock %}
+
