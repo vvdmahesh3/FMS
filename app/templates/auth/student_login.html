@@ -3,15 +3,17 @@
 {% block content %}
 <style>
     /* =========================================================
-       STUDENT LOGIN — LEVEL 01 · PREMIUM AUTH INTERFACE
-       Synced with Role Select: Same depth, same motion, same glass
+       STUDENT LOGIN — KNOWLEDGE DNA HELIX
+       An extraordinary, unique animation representing the
+       DNA of academic knowledge with 3D rotating helix,
+       flowing particles, and holographic effects.
        Identity: Blue (#3b82f6) · Student Authority Level
        ========================================================= */
 
     /* ─── Reset & Base ─── */
     body {
         margin: 0;
-        background-color: #050505 !important;
+        background-color: #030308 !important;
         font-family: 'Inter', system-ui, -apple-system, sans-serif;
         color: #ffffff;
         overflow-x: hidden;
@@ -34,7 +36,7 @@
         position: fixed;
         inset: 0;
         z-index: 9999;
-        background: #050505;
+        background: #030308;
         opacity: 0;
         pointer-events: none;
         transition: opacity 0.5s cubic-bezier(.4,0,.2,1);
@@ -44,13 +46,13 @@
         pointer-events: all;
     }
 
-    /* ─── Cinematic Background (Synced with role_select) ─── */
+    /* ─── Deep Space Background ─── */
     .cinematic-bg {
         position: fixed;
         inset: 0;
         z-index: -1;
         overflow: hidden;
-        background: #050505;
+        background: #030308;
     }
 
     .cinematic-bg::before {
@@ -58,9 +60,10 @@
         position: fixed;
         inset: 0;
         background:
-            radial-gradient(circle at 25% 25%, rgba(59,130,246,0.18), transparent 50%),
-            radial-gradient(circle at 75% 75%, rgba(59,130,246,0.08), transparent 50%),
-            radial-gradient(circle at 50% 50%, rgba(16,185,129,0.03), transparent 60%);
+            radial-gradient(ellipse at 20% 50%, rgba(59,130,246,0.08), transparent 55%),
+            radial-gradient(ellipse at 80% 20%, rgba(99,102,241,0.06), transparent 50%),
+            radial-gradient(ellipse at 60% 80%, rgba(37,99,235,0.05), transparent 50%),
+            radial-gradient(ellipse at 50% 50%, rgba(14,165,233,0.02), transparent 70%);
         pointer-events: none;
         z-index: 1;
     }
@@ -69,7 +72,7 @@
         content: '';
         position: fixed;
         inset: 0;
-        opacity: 0.03;
+        opacity: 0.025;
         background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
         pointer-events: none;
         z-index: 10;
@@ -88,34 +91,35 @@
     .ambient-orb {
         position: absolute;
         border-radius: 50%;
-        filter: blur(140px);
-        opacity: 0.35;
-        animation: orbFloat 18s infinite alternate ease-in-out;
+        filter: blur(150px);
+        opacity: 0.25;
+        animation: orbFloat 20s infinite alternate ease-in-out;
         will-change: transform;
     }
 
-    /* Student identity: Blue-dominant orbs */
-    .orb-1 { width: 60vw; height: 60vw; max-width: 700px; max-height: 700px; background: rgba(59, 130, 246, 0.2); top: -15%; left: -10%; }
-    .orb-2 { width: 50vw; height: 50vw; max-width: 600px; max-height: 600px; background: rgba(37, 99, 235, 0.12); bottom: -10%; right: -5%; animation-delay: -6s; }
+    .orb-1 { width: 55vw; height: 55vw; max-width: 650px; max-height: 650px; background: rgba(59, 130, 246, 0.15); top: -20%; left: -10%; }
+    .orb-2 { width: 45vw; height: 45vw; max-width: 550px; max-height: 550px; background: rgba(99, 102, 241, 0.1); bottom: -15%; right: -8%; animation-delay: -8s; }
+    .orb-3 { width: 35vw; height: 35vw; max-width: 400px; max-height: 400px; background: rgba(14, 165, 233, 0.06); top: 30%; right: 20%; animation-delay: -12s; }
 
     .mouse-aura {
         position: fixed;
-        width: 500px;
-        height: 500px;
+        width: 600px;
+        height: 600px;
         border-radius: 50%;
-        background: radial-gradient(circle, rgba(59,130,246,0.06), rgba(96,165,250,0.03), transparent 70%);
+        background: radial-gradient(circle, rgba(59,130,246,0.04), rgba(99,102,241,0.02), transparent 70%);
         filter: blur(80px);
         pointer-events: none;
         z-index: 0;
         transform: translate(-50%, -50%);
-        transition: left 0.6s cubic-bezier(.4,0,.2,1), top 0.6s cubic-bezier(.4,0,.2,1);
+        transition: left 0.8s cubic-bezier(.22,1,.36,1), top 0.8s cubic-bezier(.22,1,.36,1);
         will-change: left, top;
     }
 
     @keyframes orbFloat {
         0% { transform: translate(0, 0) scale(1); }
-        50% { transform: translate(40px, -40px) scale(1.08); }
-        100% { transform: translate(-25px, 35px) scale(0.96); }
+        33% { transform: translate(30px, -45px) scale(1.06); }
+        66% { transform: translate(-35px, 20px) scale(0.97); }
+        100% { transform: translate(15px, -30px) scale(1.03); }
     }
 
     /* ─── System Status Bar ─── */
@@ -129,9 +133,9 @@
         align-items: center;
         justify-content: space-between;
         padding: 10px 28px;
-        background: rgba(5, 5, 5, 0.5);
-        backdrop-filter: blur(20px);
-        -webkit-backdrop-filter: blur(20px);
+        background: rgba(3, 3, 8, 0.6);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
         border-bottom: 1px solid rgba(255,255,255,0.04);
         opacity: 0;
         animation: fadeDown 0.8s 0.1s cubic-bezier(.4,0,.2,1) forwards;
@@ -206,14 +210,14 @@
         animation: fadeUp 1s 0.2s cubic-bezier(.4,0,.2,1) forwards;
     }
 
-    /* ─── Glass Auth Card (Split Layout) ─── */
+    /* ─── Glass Auth Card ─── */
     .auth-glass-card {
         display: grid;
         grid-template-columns: 1fr 1fr;
         width: 100%;
         border-radius: 28px;
         overflow: hidden;
-        background: rgba(255, 255, 255, 0.025);
+        background: rgba(255, 255, 255, 0.02);
         backdrop-filter: blur(20px);
         -webkit-backdrop-filter: blur(20px);
         border: 1px solid rgba(255, 255, 255, 0.06);
@@ -235,51 +239,58 @@
         .auth-wrapper { padding: 80px 20px 40px; }
     }
 
-    /* ─── Left Visual Panel (Student Blue Identity) ─── */
+    /* ─── Left Visual Panel — Knowledge DNA Helix ─── */
     .auth-visual-panel {
         position: relative;
-        padding: 60px 50px;
-        background: linear-gradient(160deg, #1e3a8a 0%, #1d4ed8 40%, #2563eb 100%);
+        padding: 50px 40px;
+        background: linear-gradient(160deg, #0c1445 0%, #111d5e 30%, #162878 60%, #1a3099 100%);
         display: flex;
         flex-direction: column;
         justify-content: space-between;
         overflow: hidden;
+        min-height: 640px;
     }
 
-    /* Visual panel ambient */
+    /* Overlay shimmer */
     .auth-visual-panel::before {
         content: '';
         position: absolute;
-        top: -50%;
-        right: -30%;
-        width: 400px;
-        height: 400px;
-        background: radial-gradient(circle, rgba(96, 165, 250, 0.25), transparent 70%);
-        filter: blur(60px);
+        inset: 0;
+        background: linear-gradient(
+            135deg,
+            transparent 30%,
+            rgba(59, 130, 246, 0.03) 45%,
+            transparent 55%
+        );
+        background-size: 300% 300%;
+        animation: panelShimmer 8s ease-in-out infinite;
         pointer-events: none;
-        animation: visualOrb 12s ease-in-out infinite alternate;
+        z-index: 1;
     }
 
+    @keyframes panelShimmer {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+    }
+
+    /* Subtle grid overlay */
     .auth-visual-panel::after {
         content: '';
         position: absolute;
-        bottom: -30%;
-        left: -20%;
-        width: 300px;
-        height: 300px;
-        background: radial-gradient(circle, rgba(37, 99, 235, 0.3), transparent 70%);
-        filter: blur(60px);
+        inset: 0;
+        background-image:
+            linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+        background-size: 40px 40px;
         pointer-events: none;
-    }
-
-    @keyframes visualOrb {
-        0% { transform: translate(0, 0) scale(1); }
-        100% { transform: translate(-40px, 60px) scale(1.15); }
+        z-index: 1;
+        mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+        -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
     }
 
     .visual-content {
         position: relative;
-        z-index: 2;
+        z-index: 5;
         display: flex;
         flex-direction: column;
         height: 100%;
@@ -291,16 +302,17 @@
         align-items: center;
         gap: 8px;
         padding: 6px 14px;
-        background: rgba(255, 255, 255, 0.1);
-        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
         border-radius: 6px;
         font-size: 0.62rem;
         font-weight: 700;
         letter-spacing: 0.3em;
         text-transform: uppercase;
-        color: rgba(255, 255, 255, 0.85);
+        color: rgba(255, 255, 255, 0.8);
         width: fit-content;
-        margin-bottom: 40px;
+        margin-bottom: 32px;
+        backdrop-filter: blur(10px);
     }
 
     .level-badge .level-dot {
@@ -312,179 +324,176 @@
     }
 
     .visual-title {
-        font-size: 2.2rem;
+        font-size: 2rem;
         font-weight: 300;
         color: rgba(255, 255, 255, 0.95);
         line-height: 1.2;
-        margin: 0 0 20px 0;
+        margin: 0 0 8px 0;
     }
 
     .visual-title strong {
         font-weight: 700;
-        color: #93c5fd;
+        background: linear-gradient(135deg, #93c5fd, #60a5fa, #a78bfa);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
     }
 
-    /* ─── Animated Visual Area ─── */
-    .visual-scene {
+    .visual-subtitle {
+        font-size: 0.72rem;
+        color: rgba(255, 255, 255, 0.35);
+        letter-spacing: 0.08em;
+        margin-bottom: 12px;
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       THE DNA HELIX CANVAS AREA
+       ═══════════════════════════════════════════════════════ */
+    .dna-helix-scene {
         flex: 1;
+        position: relative;
         display: flex;
         align-items: center;
         justify-content: center;
-        position: relative;
-        margin: 20px 0;
-        min-height: 200px;
+        min-height: 260px;
+        margin: 12px 0;
     }
 
-    /* Central Shield Animation */
-    .shield-container {
+    .dna-canvas-container {
         position: relative;
-        width: 120px;
-        height: 120px;
+        width: 100%;
+        height: 100%;
         display: flex;
         align-items: center;
         justify-content: center;
     }
 
-    .shield-icon {
-        font-size: 3rem;
-        color: rgba(255, 255, 255, 0.85);
-        z-index: 3;
-        filter: drop-shadow(0 4px 12px rgba(96, 165, 250, 0.3));
-        animation: shieldPulse 3s ease-in-out infinite;
-    }
-
-    @keyframes shieldPulse {
-        0%, 100% { transform: scale(1); filter: drop-shadow(0 4px 12px rgba(96, 165, 250, 0.3)); }
-        50% { transform: scale(1.05); filter: drop-shadow(0 6px 20px rgba(96, 165, 250, 0.5)); }
-    }
-
-    /* Orbiting Rings */
-    .orbit-ring {
+    #dnaCanvas {
         position: absolute;
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 50%;
-        animation: orbitSpin linear infinite;
+        inset: 0;
+        width: 100%;
+        height: 100%;
     }
 
-    .orbit-ring-1 {
-        width: 150px;
-        height: 150px;
+    /* Center holographic core */
+    .holo-core {
+        position: relative;
+        z-index: 10;
+        width: 80px;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .holo-core-inner {
+        position: relative;
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: rgba(59, 130, 246, 0.08);
+        border: 1.5px solid rgba(96, 165, 250, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow:
+            0 0 30px rgba(59, 130, 246, 0.15),
+            0 0 60px rgba(59, 130, 246, 0.05),
+            inset 0 0 20px rgba(59, 130, 246, 0.05);
+        animation: coreBreath 4s ease-in-out infinite;
+    }
+
+    .holo-core-inner i {
+        font-size: 1.6rem;
+        color: #93c5fd;
+        filter: drop-shadow(0 0 12px rgba(96, 165, 250, 0.5));
+        animation: iconFloat 6s ease-in-out infinite;
+    }
+
+    @keyframes coreBreath {
+        0%, 100% {
+            transform: scale(1);
+            box-shadow: 0 0 30px rgba(59,130,246,0.15), 0 0 60px rgba(59,130,246,0.05), inset 0 0 20px rgba(59,130,246,0.05);
+        }
+        50% {
+            transform: scale(1.06);
+            box-shadow: 0 0 40px rgba(59,130,246,0.25), 0 0 80px rgba(59,130,246,0.1), inset 0 0 30px rgba(59,130,246,0.08);
+        }
+    }
+
+    @keyframes iconFloat {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        25% { transform: translateY(-2px) rotate(2deg); }
+        75% { transform: translateY(2px) rotate(-2deg); }
+    }
+
+    /* Holographic rings around center */
+    .holo-ring {
+        position: absolute;
+        border-radius: 50%;
+        border: 1px solid;
+        animation: holoSpin linear infinite;
+    }
+
+    .holo-ring-1 {
+        width: 90px; height: 90px;
+        border-color: rgba(96, 165, 250, 0.12);
         animation-duration: 12s;
     }
-
-    .orbit-ring-2 {
-        width: 200px;
-        height: 200px;
+    .holo-ring-2 {
+        width: 110px; height: 110px;
+        border-color: rgba(99, 102, 241, 0.08);
+        border-style: dashed;
         animation-duration: 18s;
         animation-direction: reverse;
-        border-style: dashed;
-        border-color: rgba(255, 255, 255, 0.04);
+    }
+    .holo-ring-3 {
+        width: 130px; height: 130px;
+        border-color: rgba(59, 130, 246, 0.05);
+        animation-duration: 24s;
+        border-style: dotted;
     }
 
-    .orbit-ring-3 {
-        width: 250px;
-        height: 250px;
-        animation-duration: 25s;
-        border-color: rgba(255, 255, 255, 0.03);
-    }
-
-    /* Orbit dot — small dot on orbit ring */
-    .orbit-dot {
-        position: absolute;
-        width: 6px;
-        height: 6px;
-        background: #60a5fa;
-        border-radius: 50%;
-        box-shadow: 0 0 10px rgba(96, 165, 250, 0.6);
-        top: -3px;
-        left: 50%;
-        transform: translateX(-50%);
-    }
-
-    .orbit-ring-3 .orbit-dot {
-        background: #93c5fd;
-        width: 4px;
-        height: 4px;
-        top: -2px;
-        box-shadow: 0 0 8px rgba(147, 197, 253, 0.5);
-    }
-
-    @keyframes orbitSpin {
+    @keyframes holoSpin {
         from { transform: rotate(0deg); }
         to { transform: rotate(360deg); }
     }
 
-    /* Floating geometric shapes */
-    .float-shape {
+    /* Data stream indicator */
+    .data-stream {
         position: absolute;
-        opacity: 0.15;
-        pointer-events: none;
+        bottom: -8px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        z-index: 10;
     }
 
-    .shape-circle {
-        width: 12px;
-        height: 12px;
-        border: 2px solid #60a5fa;
-        border-radius: 50%;
-        top: 15%;
-        right: 15%;
-        animation: floatA 6s ease-in-out infinite;
-    }
-
-    .shape-square {
-        width: 10px;
-        height: 10px;
-        border: 2px solid #93c5fd;
-        bottom: 20%;
-        left: 12%;
-        animation: floatB 7s ease-in-out infinite;
-        transform: rotate(45deg);
-    }
-
-    .shape-triangle {
-        width: 0;
-        height: 0;
-        border-left: 7px solid transparent;
-        border-right: 7px solid transparent;
-        border-bottom: 12px solid rgba(96, 165, 250, 0.3);
-        top: 25%;
-        left: 20%;
-        animation: floatC 8s ease-in-out infinite;
-    }
-
-    .shape-dot-1 {
+    .stream-dot {
         width: 4px;
         height: 4px;
+        border-radius: 50%;
         background: #3b82f6;
-        border-radius: 50%;
-        bottom: 30%;
-        right: 20%;
-        animation: floatA 5s 1s ease-in-out infinite;
-        opacity: 0.25;
+        box-shadow: 0 0 8px rgba(59, 130, 246, 0.6);
+        animation: streamPulse 1.5s ease-in-out infinite;
     }
 
-    .shape-dot-2 {
-        width: 3px;
-        height: 3px;
-        background: #93c5fd;
-        border-radius: 50%;
-        top: 40%;
-        right: 10%;
-        animation: floatB 6s 2s ease-in-out infinite;
-        opacity: 0.2;
+    .stream-dot:nth-child(2) { animation-delay: 0.2s; }
+    .stream-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    .stream-label {
+        font-size: 0.5rem;
+        font-weight: 700;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.2);
     }
 
-    @keyframes floatA {
-        0%, 100% { transform: translate(0, 0); }
-        50% { transform: translate(-8px, -12px); }
-    }
-    @keyframes floatB {
-        0%, 100% { transform: translate(0, 0) rotate(45deg); }
-        50% { transform: translate(10px, -8px) rotate(90deg); }
-    }
-    @keyframes floatC {
-        0%, 100% { transform: translate(0, 0); }
-        50% { transform: translate(-6px, 10px); }
+    @keyframes streamPulse {
+        0%, 100% { opacity: 0.3; transform: scale(0.8); }
+        50% { opacity: 1; transform: scale(1.2); }
     }
 
     /* Feature Pills */
@@ -500,16 +509,16 @@
         align-items: center;
         gap: 10px;
         padding: 10px 14px;
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.06);
         border-radius: 10px;
         transition: all 400ms cubic-bezier(.4,0,.2,1);
         cursor: default;
     }
 
     .feature-pill:hover {
-        background: rgba(255, 255, 255, 0.1);
-        border-color: rgba(255, 255, 255, 0.15);
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(96, 165, 250, 0.2);
         transform: translateX(4px);
     }
 
@@ -522,22 +531,31 @@
     .feature-pill span {
         font-size: 0.72rem;
         font-weight: 500;
-        color: rgba(255, 255, 255, 0.65);
+        color: rgba(255, 255, 255, 0.55);
         letter-spacing: 0.03em;
     }
 
     .visual-footer-text {
-        margin-top: 20px;
-        font-size: 0.68rem;
-        color: rgba(255, 255, 255, 0.3);
-        letter-spacing: 0.15em;
+        margin-top: 16px;
+        font-size: 0.62rem;
+        color: rgba(255, 255, 255, 0.2);
+        letter-spacing: 0.2em;
         text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .footer-line {
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, rgba(59,130,246,0.15), transparent);
     }
 
     /* ─── Right Form Panel ─── */
     .auth-form-panel {
         padding: 55px 50px;
-        background: rgba(10, 10, 15, 0.8);
+        background: rgba(8, 8, 16, 0.85);
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -550,7 +568,6 @@
         }
     }
 
-    /* Form header */
     .form-heading {
         margin-bottom: 36px;
     }
@@ -663,7 +680,9 @@
         width: 100%;
         padding: 16px;
         margin-top: 8px;
-        background: linear-gradient(135deg, #2563eb, #3b82f6);
+        background: linear-gradient(135deg, #1d4ed8, #3b82f6, #6366f1);
+        background-size: 200% 200%;
+        animation: btnGradient 4s ease infinite;
         border: none;
         border-radius: 14px;
         color: #ffffff;
@@ -681,12 +700,17 @@
             0 1px 3px rgba(0,0,0,0.1);
     }
 
+    @keyframes btnGradient {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+    }
+
     .submit-btn:hover {
         transform: translateY(-2px);
         box-shadow:
-            0 8px 28px rgba(37, 99, 235, 0.4),
-            0 2px 6px rgba(0,0,0,0.15);
-        background: linear-gradient(135deg, #1d4ed8, #2563eb);
+            0 8px 32px rgba(37, 99, 235, 0.4),
+            0 2px 6px rgba(0,0,0,0.15),
+            0 0 0 1px rgba(96, 165, 250, 0.2);
     }
 
     .submit-btn:active {
@@ -694,7 +718,6 @@
         transition: transform 100ms ease;
     }
 
-    /* Button shine effect */
     .submit-btn::after {
         content: '';
         position: absolute;
@@ -734,7 +757,6 @@
         color: #93c5fd;
     }
 
-    /* ─── Divider ─── */
     .auth-divider {
         display: flex;
         align-items: center;
@@ -767,7 +789,7 @@
     /* ─── Mobile Responsive ─── */
     @media (max-width: 768px) {
         .mouse-aura { display: none; }
-        .ambient-orb { opacity: 0.2; }
+        .ambient-orb { opacity: 0.15; }
     }
 
     /* ─── Reduced Motion ─── */
@@ -796,10 +818,11 @@
     </div>
 </div>
 
-<!-- Cinematic Background (Blue-dominant for Student) -->
+<!-- Cinematic Background -->
 <div class="cinematic-bg">
     <div class="ambient-orb orb-1"></div>
     <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
 </div>
 <div class="mouse-aura" id="mouseAura"></div>
 
@@ -807,7 +830,7 @@
 <div class="auth-wrapper" id="authWrapper">
     <div class="auth-glass-card">
 
-        <!-- Left Visual Panel -->
+        <!-- Left Visual Panel — Knowledge DNA Helix -->
         <div class="auth-visual-panel">
             <div class="visual-content">
                 <div class="level-badge">
@@ -816,27 +839,31 @@
                 </div>
 
                 <h2 class="visual-title">
-                    Continue Your <strong>Academic</strong> Journey
+                    The <strong>DNA</strong> of<br>Knowledge
                 </h2>
+                <p class="visual-subtitle">Your academic journey, encoded in every strand</p>
 
-                <!-- Animated Visual Scene -->
-                <div class="visual-scene">
-                    <!-- Floating shapes -->
-                    <div class="float-shape shape-circle"></div>
-                    <div class="float-shape shape-square"></div>
-                    <div class="float-shape shape-triangle"></div>
-                    <div class="float-shape shape-dot-1"></div>
-                    <div class="float-shape shape-dot-2"></div>
+                <!-- DNA Helix Animation Scene -->
+                <div class="dna-helix-scene">
+                    <div class="dna-canvas-container">
+                        <canvas id="dnaCanvas"></canvas>
 
-                    <!-- Shield with orbits -->
-                    <div class="shield-container">
-                        <i class="ph-duotone ph-shield-check shield-icon"></i>
-                        <div class="orbit-ring orbit-ring-1">
-                            <div class="orbit-dot"></div>
+                        <!-- Center holographic element -->
+                        <div class="holo-core">
+                            <div class="holo-ring holo-ring-1"></div>
+                            <div class="holo-ring holo-ring-2"></div>
+                            <div class="holo-ring holo-ring-3"></div>
+                            <div class="holo-core-inner">
+                                <i class="ph-bold ph-graduation-cap"></i>
+                            </div>
                         </div>
-                        <div class="orbit-ring orbit-ring-2"></div>
-                        <div class="orbit-ring orbit-ring-3">
-                            <div class="orbit-dot"></div>
+
+                        <!-- Data stream indicator -->
+                        <div class="data-stream">
+                            <span class="stream-dot"></span>
+                            <span class="stream-dot"></span>
+                            <span class="stream-dot"></span>
+                            <span class="stream-label">Helix Rendering</span>
                         </div>
                     </div>
                 </div>
@@ -858,7 +885,8 @@
                 </div>
 
                 <div class="visual-footer-text">
-                    FMS v2.0 · Academic Node
+                    <span class="footer-line"></span>
+                    FMS v2.0 · Knowledge Strand
                 </div>
             </div>
         </div>
@@ -927,21 +955,24 @@
     </div>
 </div>
 
-<!-- Interactive System -->
+<!-- ═══════════════════════════════════════════════════════════════
+     KNOWLEDGE DNA HELIX — Canvas-based Animation Engine
+     A mesmerizing 3D double helix with academic symbol particles,
+     flowing energy streams, and interactive mouse parallax.
+     ═══════════════════════════════════════════════════════════════ -->
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+    // ─── UI Interactions ───
     const mouseAura = document.getElementById('mouseAura');
     const overlay = document.getElementById('pageExitOverlay');
     const backLink = document.getElementById('backLink');
+    const wrapper = document.getElementById('authWrapper');
 
-    // Mouse aura tracking
     document.addEventListener('mousemove', (e) => {
         mouseAura.style.left = e.clientX + 'px';
         mouseAura.style.top = e.clientY + 'px';
     });
 
-    // Back link transition
-    const wrapper = document.getElementById('authWrapper');
     backLink.addEventListener('click', (e) => {
         e.preventDefault();
         const href = backLink.getAttribute('href');
@@ -952,7 +983,6 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => { window.location.href = href; }, 400);
     });
 
-    // Form submit transition
     const form = document.getElementById('loginForm');
     form.addEventListener('submit', (e) => {
         const btn = form.querySelector('.submit-btn');
@@ -960,7 +990,6 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.textContent = 'Authenticating...';
     });
 
-    // Input field focus glow
     document.querySelectorAll('.input-field input').forEach(input => {
         input.addEventListener('focus', () => {
             input.closest('.input-field').style.transform = 'translateX(2px)';
@@ -970,6 +999,343 @@ document.addEventListener('DOMContentLoaded', () => {
             input.closest('.input-field').style.transform = 'translateX(0)';
         });
     });
+
+    // ═══════════════════════════════════════════════════
+    //  DNA HELIX ANIMATION ENGINE
+    // ═══════════════════════════════════════════════════
+    const canvas = document.getElementById('dnaCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    let W, H, centerX, centerY;
+    let mouseX = 0, mouseY = 0;
+    let time = 0;
+
+    // Academic symbols for the helix nodes
+    const symbols = ['📚', '🎓', '📖', '✏️', '🔬', '📐', '🧮', '💡', '🏆', '⭐', '📝', '🎯'];
+
+    function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = rect.width;
+        H = rect.height;
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        centerX = W / 2;
+        centerY = H / 2;
+    }
+
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Track mouse position relative to canvas
+    canvas.parentElement.addEventListener('mousemove', (e) => {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        mouseX = (e.clientX - rect.left - W / 2) / (W / 2);
+        mouseY = (e.clientY - rect.top - H / 2) / (H / 2);
+    });
+
+    // ─── Helix parameters ───
+    const HELIX = {
+        nodeCount: 20,
+        radiusX: Math.min(W, 280) * 0.28,
+        radiusY: 12,
+        verticalSpread: 0,
+        rotationSpeed: 0.008,
+        waveAmplitude: 0,
+        phaseOffset: Math.PI,
+    };
+
+    // ─── Flowing particles along the helix ───
+    class HelixParticle {
+        constructor() {
+            this.reset();
+        }
+        reset() {
+            this.t = Math.random() * Math.PI * 2;
+            this.speed = 0.005 + Math.random() * 0.01;
+            this.strand = Math.random() > 0.5 ? 0 : 1;
+            this.size = 1 + Math.random() * 2;
+            this.alpha = 0.2 + Math.random() * 0.5;
+            this.hue = 210 + Math.random() * 40; // Blue range
+            this.life = 0;
+            this.maxLife = 200 + Math.random() * 300;
+        }
+        update() {
+            this.t += this.speed;
+            this.life++;
+            if (this.life > this.maxLife) this.reset();
+        }
+    }
+
+    const particles = [];
+    for (let i = 0; i < 60; i++) {
+        particles.push(new HelixParticle());
+    }
+
+    // ─── Floating academic micro-particles ───
+    class FloatingSymbol {
+        constructor() {
+            this.x = Math.random() * W;
+            this.y = Math.random() * H;
+            this.vx = (Math.random() - 0.5) * 0.3;
+            this.vy = (Math.random() - 0.5) * 0.3;
+            this.symbol = symbols[Math.floor(Math.random() * symbols.length)];
+            this.size = 8 + Math.random() * 6;
+            this.alpha = 0.04 + Math.random() * 0.08;
+            this.rotation = Math.random() * Math.PI * 2;
+            this.rotSpeed = (Math.random() - 0.5) * 0.01;
+        }
+        update() {
+            this.x += this.vx + mouseX * 0.15;
+            this.y += this.vy + mouseY * 0.15;
+            this.rotation += this.rotSpeed;
+            if (this.x < -20) this.x = W + 20;
+            if (this.x > W + 20) this.x = -20;
+            if (this.y < -20) this.y = H + 20;
+            if (this.y > H + 20) this.y = -20;
+        }
+        draw() {
+            ctx.save();
+            ctx.globalAlpha = this.alpha;
+            ctx.translate(this.x, this.y);
+            ctx.rotate(this.rotation);
+            ctx.font = `${this.size}px serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(this.symbol, 0, 0);
+            ctx.restore();
+        }
+    }
+
+    const floatingSymbols = [];
+    for (let i = 0; i < 15; i++) {
+        floatingSymbols.push(new FloatingSymbol());
+    }
+
+    // ─── Main helix rendering ───
+    function getHelixPoint(t, strand, time) {
+        const phase = strand * HELIX.phaseOffset;
+        const angle = t + time + phase;
+
+        // Mouse-influenced parallax
+        const parallaxX = mouseX * 8;
+        const parallaxY = mouseY * 5;
+
+        const radiusX = HELIX.radiusX + Math.sin(time * 0.5 + t) * 8;
+        const x = centerX + Math.cos(angle) * radiusX + parallaxX;
+
+        // Vertical distribution: the helix runs vertically
+        const verticalRange = H * 0.7;
+        const normalizedT = ((t % (Math.PI * 2)) / (Math.PI * 2));
+        const y = (H * 0.15) + normalizedT * verticalRange + Math.sin(angle) * HELIX.radiusY + parallaxY;
+
+        // Depth (z) for 3D effect
+        const z = Math.sin(angle);
+
+        return { x, y, z };
+    }
+
+    function drawHelixStrand(strandIndex, t) {
+        const steps = 100;
+        const points = [];
+
+        for (let i = 0; i <= steps; i++) {
+            const angle = (i / steps) * Math.PI * 4; // Two full rotations
+            const pt = getHelixPoint(angle, strandIndex, t);
+            points.push(pt);
+        }
+
+        // Draw the strand as a smooth curve
+        ctx.beginPath();
+        for (let i = 0; i < points.length; i++) {
+            const p = points[i];
+            const depthAlpha = 0.15 + (p.z + 1) * 0.25;
+            const depthWidth = 1 + (p.z + 1) * 1;
+
+            if (i === 0) {
+                ctx.moveTo(p.x, p.y);
+            } else {
+                // Use quadratic curves for smoothness
+                const prev = points[i - 1];
+                const mx = (prev.x + p.x) / 2;
+                const my = (prev.y + p.y) / 2;
+                ctx.quadraticCurveTo(prev.x, prev.y, mx, my);
+            }
+        }
+
+        const gradient = ctx.createLinearGradient(0, H * 0.1, 0, H * 0.85);
+        if (strandIndex === 0) {
+            gradient.addColorStop(0, 'rgba(96, 165, 250, 0.4)');
+            gradient.addColorStop(0.5, 'rgba(59, 130, 246, 0.25)');
+            gradient.addColorStop(1, 'rgba(99, 102, 241, 0.3)');
+        } else {
+            gradient.addColorStop(0, 'rgba(99, 102, 241, 0.3)');
+            gradient.addColorStop(0.5, 'rgba(139, 92, 246, 0.2)');
+            gradient.addColorStop(1, 'rgba(96, 165, 250, 0.35)');
+        }
+
+        ctx.strokeStyle = gradient;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+    }
+
+    function drawHelixNodes(t) {
+        const nodeCount = HELIX.nodeCount;
+
+        for (let i = 0; i < nodeCount; i++) {
+            const angle = (i / nodeCount) * Math.PI * 4;
+
+            const p1 = getHelixPoint(angle, 0, t);
+            const p2 = getHelixPoint(angle, 1, t);
+
+            // Draw connecting rungs between strands (like DNA base pairs)
+            const rungAlpha = 0.06 + (Math.min(p1.z, p2.z) + 1) * 0.06;
+
+            // Rung gradient
+            const rungGrad = ctx.createLinearGradient(p1.x, p1.y, p2.x, p2.y);
+            rungGrad.addColorStop(0, `rgba(96, 165, 250, ${rungAlpha})`);
+            rungGrad.addColorStop(0.5, `rgba(139, 92, 246, ${rungAlpha * 1.5})`);
+            rungGrad.addColorStop(1, `rgba(99, 102, 241, ${rungAlpha})`);
+
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = rungGrad;
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+
+            // Draw nodes on each strand
+            [p1, p2].forEach((p, si) => {
+                const depth01 = (p.z + 1) / 2;
+                const nodeSize = 2 + depth01 * 3;
+                const nodeAlpha = 0.2 + depth01 * 0.6;
+
+                // Glowing node
+                const glowGrad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, nodeSize * 4);
+                if (si === 0) {
+                    glowGrad.addColorStop(0, `rgba(96, 165, 250, ${nodeAlpha * 0.3})`);
+                } else {
+                    glowGrad.addColorStop(0, `rgba(139, 92, 246, ${nodeAlpha * 0.3})`);
+                }
+                glowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, nodeSize * 4, 0, Math.PI * 2);
+                ctx.fillStyle = glowGrad;
+                ctx.fill();
+
+                // Solid node
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, nodeSize, 0, Math.PI * 2);
+                const nodeColor = si === 0 ?
+                    `rgba(147, 197, 253, ${nodeAlpha})` :
+                    `rgba(167, 139, 250, ${nodeAlpha})`;
+                ctx.fillStyle = nodeColor;
+                ctx.fill();
+            });
+        }
+    }
+
+    function drawParticles(t) {
+        particles.forEach(p => {
+            p.update();
+            const pt = getHelixPoint(p.t * 4, p.strand, t);
+            const lifeRatio = p.life / p.maxLife;
+            const fadeAlpha = lifeRatio < 0.1 ? lifeRatio / 0.1 :
+                             lifeRatio > 0.8 ? (1 - lifeRatio) / 0.2 : 1;
+
+            const alpha = p.alpha * fadeAlpha;
+
+            // Particle glow
+            const glowGrad = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, p.size * 6);
+            glowGrad.addColorStop(0, `hsla(${p.hue}, 80%, 70%, ${alpha * 0.4})`);
+            glowGrad.addColorStop(1, 'hsla(0, 0%, 0%, 0)');
+
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, p.size * 6, 0, Math.PI * 2);
+            ctx.fillStyle = glowGrad;
+            ctx.fill();
+
+            // Solid particle
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, p.size, 0, Math.PI * 2);
+            ctx.fillStyle = `hsla(${p.hue}, 85%, 75%, ${alpha})`;
+            ctx.fill();
+        });
+    }
+
+    // ─── Ambient energy field lines ───
+    function drawEnergyField(t) {
+        for (let i = 0; i < 5; i++) {
+            const offsetY = (i / 5) * H;
+            const waveX = Math.sin(t * 0.3 + i * 1.2) * 30;
+
+            ctx.beginPath();
+            ctx.moveTo(centerX - 80 + waveX, offsetY);
+
+            for (let x = -80; x <= 80; x += 2) {
+                const waveY = Math.sin(x * 0.05 + t * 0.5 + i) * 5;
+                ctx.lineTo(centerX + x + waveX, offsetY + waveY);
+            }
+
+            ctx.strokeStyle = `rgba(59, 130, 246, ${0.03 + Math.sin(t + i) * 0.01})`;
+            ctx.lineWidth = 0.5;
+            ctx.stroke();
+        }
+    }
+
+    // ─── Central glow effect ───
+    function drawCentralGlow(t) {
+        const glowSize = 80 + Math.sin(t * 0.5) * 15;
+        const glowGrad = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, glowSize);
+        glowGrad.addColorStop(0, `rgba(59, 130, 246, ${0.06 + Math.sin(t * 0.8) * 0.02})`);
+        glowGrad.addColorStop(0.5, `rgba(99, 102, 241, ${0.02 + Math.sin(t * 0.6) * 0.01})`);
+        glowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, glowSize, 0, Math.PI * 2);
+        ctx.fillStyle = glowGrad;
+        ctx.fill();
+    }
+
+    // ─── Animation loop ───
+    function animate() {
+        time += 1;
+        const t = time * HELIX.rotationSpeed;
+
+        ctx.clearRect(0, 0, W, H);
+
+        // Layer 1: Ambient energy field
+        drawEnergyField(t);
+
+        // Layer 2: Central glow
+        drawCentralGlow(t);
+
+        // Layer 3: Floating symbols
+        floatingSymbols.forEach(s => {
+            s.update();
+            s.draw();
+        });
+
+        // Layer 4: DNA Helix strands
+        drawHelixStrand(0, t);
+        drawHelixStrand(1, t);
+
+        // Layer 5: Helix nodes and rungs
+        drawHelixNodes(t);
+
+        // Layer 6: Flowing particles
+        drawParticles(t);
+
+        requestAnimationFrame(animate);
+    }
+
+    // Start the animation
+    animate();
 });
 </script>
 {% endblock %}

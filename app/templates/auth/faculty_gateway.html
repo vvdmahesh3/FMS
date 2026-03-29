@@ -190,46 +190,120 @@
         opacity: 0; animation: fadeUp 0.8s 1s cubic-bezier(.4,0,.2,1) forwards;
     }
 
-    /* ─── Command Visual ─── */
+    /* ─── Faculty Network Hub ─── */
     .command-visual {
         position: relative; width: 100%;
-        display: flex; align-items: center; justify-content: center;
-        margin-bottom: 48px; min-height: 160px;
-    }
-    .cmd-shield { position: relative; width: 100px; height: 100px; display: flex; align-items: center; justify-content: center; }
-    .cmd-shield-icon {
-        font-size: 2.8rem; color: rgba(16,185,129,0.7); z-index: 3;
-        filter: drop-shadow(0 4px 16px rgba(16,185,129,0.3));
-        animation: cmdPulse 3s ease-in-out infinite;
-    }
-    @keyframes cmdPulse {
-        0%,100% { transform: scale(1); filter: drop-shadow(0 4px 16px rgba(16,185,129,0.3)); }
-        50% { transform: scale(1.06); filter: drop-shadow(0 6px 24px rgba(16,185,129,0.5)); }
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        margin-bottom: 48px; gap: 20px;
     }
 
-    .cmd-orbit {
+    .network-hub {
+        position: relative;
+        width: 220px; height: 220px;
+    }
+
+    /* SVG connections */
+    .network-svg {
+        position: absolute; inset: 0;
+        width: 100%; height: 100%;
+    }
+    .net-line {
+        stroke: rgba(16,185,129,0.1);
+        stroke-width: 1;
+        fill: none;
+    }
+    /* Animated pulse dot traveling along the line */
+    .pulse-dot {
+        fill: #34d399;
+        opacity: 0.8;
+    }
+
+    /* Center node */
+    .hub-center {
         position: absolute;
-        border: 1px solid rgba(16,185,129,0.06);
-        border-radius: 50%; animation: orbitSpin linear infinite;
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        width: 60px; height: 60px;
+        border-radius: 50%;
+        background: rgba(16,185,129,0.06);
+        border: 1.5px solid rgba(16,185,129,0.2);
+        display: flex; align-items: center; justify-content: center;
+        z-index: 5;
+        box-shadow: 0 0 30px rgba(16,185,129,0.08), 0 0 60px rgba(16,185,129,0.04);
+        animation: hubGlow 3s ease-in-out infinite;
     }
-    .cmd-orbit-1 { width: 130px; height: 130px; animation-duration: 10s; border-color: rgba(16,185,129,0.08); }
-    .cmd-orbit-2 { width: 180px; height: 180px; animation-duration: 16s; animation-direction: reverse; border-style: dashed; border-color: rgba(16,185,129,0.04); }
-    .cmd-orbit-3 { width: 230px; height: 230px; animation-duration: 22s; border-color: rgba(16,185,129,0.03); }
-    .cmd-orbit-dot {
-        position: absolute; width: 5px; height: 5px;
-        background: #34d399; border-radius: 50%;
-        box-shadow: 0 0 8px rgba(52,211,153,0.6);
-        top: -2px; left: 50%; transform: translateX(-50%);
+    .hub-center i {
+        font-size: 1.4rem; color: #34d399;
+        filter: drop-shadow(0 0 8px rgba(16,185,129,0.3));
     }
-    @keyframes orbitSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes hubGlow {
+        0%,100% { box-shadow: 0 0 20px rgba(16,185,129,0.06), 0 0 40px rgba(16,185,129,0.03); }
+        50% { box-shadow: 0 0 30px rgba(16,185,129,0.12), 0 0 60px rgba(16,185,129,0.06); }
+    }
 
-    .cmd-particle { position: absolute; opacity: 0.12; pointer-events: none; }
-    .cp-1 { width: 8px; height: 8px; border: 2px solid #34d399; border-radius: 50%; top: 10%; left: 15%; animation: floatA 6s ease-in-out infinite; }
-    .cp-2 { width: 6px; height: 6px; border: 2px solid #10b981; bottom: 15%; right: 18%; animation: floatB 7s ease-in-out infinite; transform: rotate(45deg); }
-    .cp-3 { width: 4px; height: 4px; background: #34d399; border-radius: 50%; top: 30%; right: 12%; animation: floatA 5s 1s ease-in-out infinite; opacity: 0.2; }
-    .cp-4 { width: 3px; height: 3px; background: #10b981; border-radius: 50%; bottom: 25%; left: 20%; animation: floatB 6s 2s ease-in-out infinite; opacity: 0.18; }
-    @keyframes floatA { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-8px,-12px); } }
-    @keyframes floatB { 0%,100% { transform: translate(0,0) rotate(45deg); } 50% { transform: translate(10px,-8px) rotate(90deg); } }
+    /* Satellite nodes */
+    .sat-node {
+        position: absolute;
+        width: 32px; height: 32px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.02);
+        border: 1px solid rgba(255,255,255,0.06);
+        display: flex; align-items: center; justify-content: center;
+        opacity: 0;
+        animation: satAppear 0.5s ease forwards;
+    }
+    .sat-node i {
+        font-size: 0.75rem;
+        color: rgba(255,255,255,0.3);
+        transition: color 300ms ease;
+    }
+    .sat-node:hover {
+        border-color: rgba(16,185,129,0.25);
+        background: rgba(16,185,129,0.04);
+    }
+    .sat-node:hover i { color: #34d399; }
+
+    /* 5 satellites positioned in a pentagon */
+    .sat-1 { top: 6px;   left: 50%;  transform: translateX(-50%); animation-delay: 0.6s; }
+    .sat-2 { top: 35%;  right: 6px;  animation-delay: 0.8s; }
+    .sat-3 { bottom: 12%; right: 22%; animation-delay: 1.0s; }
+    .sat-4 { bottom: 12%; left: 22%;  animation-delay: 1.2s; }
+    .sat-5 { top: 35%;  left: 6px;   animation-delay: 1.4s; }
+
+    @keyframes satAppear {
+        from { opacity: 0; transform: scale(0.4); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Outer faint boundary ring */
+    .orbit-boundary {
+        position: absolute; inset: -4px;
+        border: 1px solid rgba(16,185,129,0.04);
+        border-radius: 50%;
+    }
+
+    /* Live status ticker */
+    .hub-ticker {
+        display: flex; align-items: center; gap: 8px;
+        opacity: 0;
+        animation: fadeUp 0.8s 1.6s cubic-bezier(.4,0,.2,1) forwards;
+    }
+    .ticker-dot {
+        width: 5px; height: 5px; border-radius: 50%;
+        background: #10b981;
+        box-shadow: 0 0 8px rgba(16,185,129,0.5);
+        animation: tickerBlink 2s ease-in-out infinite;
+    }
+    @keyframes tickerBlink {
+        0%,100% { opacity: 1; }
+        50% { opacity: 0.3; }
+    }
+    .ticker-text {
+        font-size: 0.55rem; font-weight: 600;
+        letter-spacing: 0.2em; text-transform: uppercase;
+        color: rgba(255,255,255,0.2);
+    }
 
     /* ─── Action Cards ─── */
     .action-grid {
@@ -326,7 +400,15 @@
     .footer-text { font-size: 0.62rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,255,255,0.16); }
 
     @keyframes fadeUp { from { opacity:0; transform:translateY(25px); } to { opacity:1; transform:translateY(0); } }
-    @media (max-width: 768px) { .mouse-aura { display:none; } .ambient-orb { opacity:0.2; } .command-visual { min-height: 120px; } }
+    @media (max-width: 768px) {
+        .mouse-aura { display:none; }
+        .ambient-orb { opacity:0.2; }
+        .network-hub { width: 180px; height: 180px; }
+        .hub-center { width: 48px; height: 48px; }
+        .hub-center i { font-size: 1.1rem; }
+        .sat-node { width: 26px; height: 26px; }
+        .sat-node i { font-size: 0.6rem; }
+    }
     @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
 </style>
 
@@ -364,16 +446,55 @@
         <p class="gateway-sub">Access classroom tools or create your faculty profile</p>
     </div>
 
+    <!-- Faculty Network Hub -->
     <div class="command-visual">
-        <div class="cmd-particle cp-1"></div>
-        <div class="cmd-particle cp-2"></div>
-        <div class="cmd-particle cp-3"></div>
-        <div class="cmd-particle cp-4"></div>
-        <div class="cmd-shield">
-            <i class="ph-duotone ph-chalkboard-teacher cmd-shield-icon"></i>
-            <div class="cmd-orbit cmd-orbit-1"><div class="cmd-orbit-dot"></div></div>
-            <div class="cmd-orbit cmd-orbit-2"></div>
-            <div class="cmd-orbit cmd-orbit-3"><div class="cmd-orbit-dot"></div></div>
+        <div class="network-hub">
+            <div class="orbit-boundary"></div>
+
+            <!-- SVG Connection Lines with Pulse Dots -->
+            <svg class="network-svg" viewBox="0 0 220 220">
+                <!-- Lines from center (110,110) to each satellite -->
+                <line class="net-line" x1="110" y1="110" x2="110" y2="22" />
+                <line class="net-line" x1="110" y1="110" x2="198" y2="82" />
+                <line class="net-line" x1="110" y1="110" x2="174" y2="182" />
+                <line class="net-line" x1="110" y1="110" x2="46" y2="182" />
+                <line class="net-line" x1="110" y1="110" x2="22" y2="82" />
+
+                <!-- Traveling pulse dots -->
+                <circle class="pulse-dot" r="2.5">
+                    <animateMotion dur="2.5s" repeatCount="indefinite" path="M110,110 L110,22" />
+                </circle>
+                <circle class="pulse-dot" r="2.5">
+                    <animateMotion dur="3s" repeatCount="indefinite" path="M110,110 L198,82" begin="0.4s" />
+                </circle>
+                <circle class="pulse-dot" r="2.5">
+                    <animateMotion dur="2.8s" repeatCount="indefinite" path="M110,110 L174,182" begin="0.8s" />
+                </circle>
+                <circle class="pulse-dot" r="2.5">
+                    <animateMotion dur="3.2s" repeatCount="indefinite" path="M110,110 L46,182" begin="1.2s" />
+                </circle>
+                <circle class="pulse-dot" r="2.5">
+                    <animateMotion dur="2.6s" repeatCount="indefinite" path="M110,110 L22,82" begin="1.6s" />
+                </circle>
+            </svg>
+
+            <!-- Center Faculty Node -->
+            <div class="hub-center">
+                <i class="ph-bold ph-chalkboard-teacher"></i>
+            </div>
+
+            <!-- Satellite Nodes -->
+            <div class="sat-node sat-1"><i class="ph ph-users"></i></div>
+            <div class="sat-node sat-2"><i class="ph ph-file-arrow-up"></i></div>
+            <div class="sat-node sat-3"><i class="ph ph-chart-bar"></i></div>
+            <div class="sat-node sat-4"><i class="ph ph-clipboard-text"></i></div>
+            <div class="sat-node sat-5"><i class="ph ph-bell"></i></div>
+        </div>
+
+        <!-- Live ticker -->
+        <div class="hub-ticker">
+            <span class="ticker-dot"></span>
+            <span class="ticker-text">Connected to Section Network</span>
         </div>
     </div>
 
