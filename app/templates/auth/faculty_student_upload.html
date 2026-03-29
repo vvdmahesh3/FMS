@@ -47,13 +47,14 @@
         <div class="auth-form">
 
             <div class="top-bar">
+                <a href="{{ url_for('central_dashboard.central_dashboard') }}" class="back-link" style="display: inline-flex; align-items: center; gap: 6px;">
+                    <i class="ph ph-arrow-left"></i>
+                    Back to Dashboard
+                </a>
+
                 <span class="system-status faculty-status">
                     VERIFIED SESSION
                 </span>
-
-                <a href="{{ url_for('auth.logout') }}" class="back-link">
-                    Logout
-                </a>
             </div>
 
             <div class="form-header">

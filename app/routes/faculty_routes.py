@@ -15,7 +15,6 @@ from app.utils.notification_service import (
     notify_cross_section_request,
     notify_cross_section_response,
     notify_hod_cross_section,
-    notify_faculty_upload_reminder,
 )
 from datetime import datetime
 
@@ -101,20 +100,15 @@ def upload_students():
                 year=s.get("year"),
                 faculty_id=faculty.faculty_id,
                 created_via="faculty",
-                is_active=True,
+                is_active=False,          # NOT active until student registers + faculty approves
                 is_pending=False,
-                must_change_password=True
+                is_registered=False,      # Pre-loaded placeholder — student must register to claim
+                must_change_password=False,
+                password_hash=None,       # No password — student sets their own during registration
             )
-
-            # Generate random secure temporary password
-            temp_password = secrets.token_hex(4)  # 8 characters long
-            student.set_password(temp_password)
 
             db.session.add(student)
             db.session.flush()  # Get the student.id
-
-            # Notify student about profile creation
-            notify_student_profile_created(student, faculty)
 
             inserted += 1
 
@@ -143,11 +137,14 @@ def upload_students():
     except Exception as e:
         db.session.rollback()
 
-        log_action(
-            action="STUDENT_UPLOAD_FAILED",
-            role="faculty",
-            user_id=faculty.faculty_id
-        )
+        try:
+            log_action(
+                action="STUDENT_UPLOAD_FAILED",
+                role="faculty",
+                user_id=faculty.faculty_id
+            )
+        except Exception:
+            pass  # Don't let audit logging failure mask the original error
 
         return jsonify({
             "status": "error",
@@ -168,6 +165,7 @@ def approve_student(student_id):
     if student and faculty:
         student.is_pending = False
         student.is_active = True
+        student.is_registered = True  # Confirm registration on approval
 
         notify_student_approved(student, faculty)
         db.session.commit()
@@ -189,14 +187,26 @@ def reject_student(student_id):
     student = Student.query.filter_by(id=student_id, faculty_id=faculty_id, is_pending=True).first()
 
     if student and faculty:
+        student_name = student.full_name
+        student_pin = student.pin_number
+
         notify_student_rejected(student, faculty)
+
+        if student.created_via == "faculty":
+            # Revert to pre-loaded placeholder — don't destroy faculty-uploaded data
+            student.is_registered = False
+            student.is_pending = False
+            student.is_active = False
+            student.password_hash = None
+            student.must_change_password = False
+        else:
+            # Manual registration — no pre-loaded data to preserve → delete
+            db.session.delete(student)
+
         db.session.commit()
 
-        flash(f"Registration for {student.full_name} rejected.", "error")
-        log_action("STUDENT_REJECTED", "faculty", student.pin_number)
-
-        db.session.delete(student)
-        db.session.commit()
+        flash(f"Registration for {student_name} rejected.", "error")
+        log_action("STUDENT_REJECTED", "faculty", student_pin)
 
     return redirect(url_for("faculty.upload_page"))
 
@@ -265,7 +275,12 @@ def request_cross_section():
 @require_role("faculty")
 def respond_cross_section(req_id):
     faculty_id = session.get("faculty_id")
-    action = request.form.get("action", "").strip()  # "approve" or "reject"
+    action = request.form.get("action", "").strip().lower()  # "approve" or "reject"
+
+    # Validate action input
+    if action not in ("approve", "reject"):
+        flash("Invalid action. Must be approve or reject.", "error")
+        return redirect(url_for("central_dashboard.central_dashboard"))
 
     cross_req = CrossSectionRequest.query.filter_by(
         id=req_id,
@@ -275,10 +290,14 @@ def respond_cross_section(req_id):
 
     if not cross_req:
         flash("Request not found or already processed.", "error")
-        return redirect("/dashboard")
+        return redirect(url_for("central_dashboard.central_dashboard"))
 
     requester = Faculty.query.filter_by(faculty_id=cross_req.requester_faculty_id).first()
     target = Faculty.query.filter_by(faculty_id=faculty_id).first()
+
+    if not requester or not target:
+        flash("Faculty record not found. Cannot process request.", "error")
+        return redirect(url_for("central_dashboard.central_dashboard"))
 
     if action == "approve":
         cross_req.approve()
@@ -305,7 +324,7 @@ def respond_cross_section(req_id):
     )
 
     flash(f"Cross-section request {action}d.", "success" if accepted else "info")
-    return redirect("/dashboard")
+    return redirect(url_for("central_dashboard.central_dashboard"))
 
 
 # =============================
@@ -325,7 +344,7 @@ def view_cross_section_students(target_faculty_id):
 
     if not access:
         flash("Access denied. You don't have permission to view this section.", "error")
-        return redirect("/dashboard")
+        return redirect(url_for("central_dashboard.central_dashboard"))
 
     target = Faculty.query.filter_by(faculty_id=target_faculty_id).first()
     students = Student.query.filter_by(

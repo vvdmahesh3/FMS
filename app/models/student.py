@@ -23,15 +23,19 @@ class Student(db.Model):
         nullable=False
     )
     
-    # NEW AUTHENTICATION & STATUS FIELDS
+    # AUTHENTICATION & STATUS FIELDS
     password_hash = db.Column(db.String(256), nullable=True)
     is_active = db.Column(db.Boolean, default=True)
     is_pending = db.Column(db.Boolean, default=False)
+    is_registered = db.Column(db.Boolean, default=False)  # False = faculty pre-loaded placeholder, True = student has registered
     must_change_password = db.Column(db.Boolean, default=False)
     created_via = db.Column(db.String(20), default="faculty")  # "faculty" or "manual"
     
-    # Optional field that can be added later
+    # Optional profile fields (filled during registration or profile completion)
     email = db.Column(db.String(150), nullable=True)
+    hod_name = db.Column(db.String(100), nullable=True)
+    dob = db.Column(db.String(20), nullable=True)
+    cgpa = db.Column(db.String(10), nullable=True)
 
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 

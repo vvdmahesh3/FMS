@@ -884,6 +884,13 @@
             <form method="POST" action="{{ url_for('student_auth.student_login') }}" id="loginForm">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
+                <!-- Faculty ID -->
+                <div class="input-field">
+                    <label class="input-label">Faculty Unique ID</label>
+                    <input type="text" name="faculty_id" placeholder="Enter your faculty's unique ID" required autocomplete="off">
+                    <i class="ph ph-chalkboard-teacher input-icon" style="top: calc(50% + 12px);"></i>
+                </div>
+
                 <!-- Roll Number / PIN -->
                 <div class="input-field">
                     <label class="input-label">Roll Number / PIN</label>

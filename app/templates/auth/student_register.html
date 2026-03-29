@@ -642,7 +642,7 @@
                 <div class="form-section">
                     <div class="section-label">
                         <i class="ph ph-user-circle"></i>
-                        Identity
+                        Personal Identity
                     </div>
                     <div class="form-row">
                         <div class="field">
@@ -656,10 +656,15 @@
                             <i class="ph ph-identification-badge field-icon"></i>
                         </div>
                     </div>
-                    <div class="form-row single">
+                    <div class="form-row">
                         <div class="field">
                             <label class="field-label">Create Password</label>
                             <input type="password" name="password" placeholder="Minimum 6 characters" required minlength="6">
+                            <i class="ph ph-lock-key field-icon"></i>
+                        </div>
+                        <div class="field">
+                            <label class="field-label">Confirm Password</label>
+                            <input type="password" name="confirm_password" placeholder="Re-enter password" required minlength="6">
                             <i class="ph ph-lock-key field-icon"></i>
                         </div>
                     </div>
@@ -694,22 +699,56 @@
 
                 <div class="form-divider"></div>
 
-                <!-- Section 3: Faculty Mapping -->
+                <!-- Section 3: Faculty & Department Linkage -->
                 <div class="form-section">
                     <div class="section-label">
                         <i class="ph ph-chalkboard-teacher"></i>
-                        Faculty Assignment
+                        Faculty & Department Linkage
                     </div>
                     <div class="form-row">
+                        <div class="field">
+                            <label class="field-label">Faculty Unique ID</label>
+                            <input type="text" name="faculty_id" placeholder="Your class teacher's Faculty ID" required>
+                            <i class="ph ph-fingerprint field-icon"></i>
+                        </div>
                         <div class="field">
                             <label class="field-label">Class Teacher Name</label>
                             <input type="text" name="teacher_name" placeholder="Faculty assigned to your section" required>
                             <i class="ph ph-user-focus field-icon"></i>
                         </div>
+                    </div>
+                    <div class="form-row single">
+                        <div class="field">
+                            <label class="field-label">HOD Name</label>
+                            <input type="text" name="hod_name" placeholder="Head of Department name" required>
+                            <i class="ph ph-crown field-icon"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-divider"></div>
+
+                <!-- Section 4: Optional Profile -->
+                <div class="form-section">
+                    <div class="section-label">
+                        <i class="ph ph-note-pencil"></i>
+                        Optional Profile
+                    </div>
+                    <div class="form-row triple">
                         <div class="field">
                             <label class="field-label">Email <span class="optional-tag">— optional</span></label>
                             <input type="email" name="email" placeholder="your.email@example.com">
                             <i class="ph ph-envelope-simple field-icon"></i>
+                        </div>
+                        <div class="field">
+                            <label class="field-label">Date of Birth <span class="optional-tag">— optional</span></label>
+                            <input type="date" name="dob">
+                            <i class="ph ph-calendar-blank field-icon"></i>
+                        </div>
+                        <div class="field">
+                            <label class="field-label">CGPA <span class="optional-tag">— optional</span></label>
+                            <input type="text" name="cgpa" placeholder="e.g. 8.5">
+                            <i class="ph ph-chart-line-up field-icon"></i>
                         </div>
                     </div>
                 </div>
@@ -724,7 +763,7 @@
                 <!-- Note -->
                 <div class="reg-note">
                     <i class="ph ph-info"></i>
-                    <p>Upon submission, your account will require Faculty authentication and approval before access is granted.</p>
+                    <p>Your Faculty Unique ID links your account to your class teacher's section. After submission, your faculty will verify and approve your registration before you can login.</p>
                 </div>
 
                 <!-- Login Link -->
