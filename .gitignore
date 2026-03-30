@@ -2,7 +2,6 @@
 venv/
 __pycache__/
 *.pyc
-instance/
 .env
 =======
 # Byte-compiled / optimized / DLL files
@@ -69,7 +68,6 @@ db.sqlite3
 db.sqlite3-journal
 
 # Flask stuff:
-instance/
 .webassets-cache
 
 # Scrapy stuff:
@@ -212,4 +210,3 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
->>>>>>> f9e28c2e4088b6d88a87ec80c1da8d92bd709623

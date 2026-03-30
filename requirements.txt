@@ -6,3 +6,5 @@ SQLAlchemy==2.0.45
 openpyxl
 pandas
 reportlab
+psycopg2-binary
+gunicorn

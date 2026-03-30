@@ -1,0 +1,486 @@
+/* ============================================================
+   SMOOTH.CSS — Premium Smooth Experience Layer for FMS
+   GPU-accelerated transitions, butter-smooth scrolling,
+   momentum physics, and premium micro-interactions.
+   ============================================================ */
+
+/* ─── 1. SMOOTH SCROLLING FOUNDATION ─── */
+html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+/* Premium smooth scroll for all scrollable containers */
+html,
+body,
+main,
+.dash-content,
+.np-list,
+.notif-panel,
+.auth-container,
+.gateway-container,
+.entry-container {
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch; /* iOS momentum scrolling */
+}
+
+/* ─── 2. GPU-ACCELERATED GLOBAL TRANSITIONS ─── */
+
+/* Force GPU compositing on all transitioning elements */
+*,
+*::before,
+*::after {
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+}
+
+/* Reset backface-visibility only for elements that truly need 3D transforms */
+.role-card-item,
+.gateway-option,
+.feature-card,
+.stat-card,
+.pending-card,
+.cs-card,
+.role-item,
+.gateway-box,
+.primary-btn,
+.login-btn,
+.auth-card,
+.role-main-card,
+.gateway-card-main,
+.modal-card,
+.upload-alert,
+.info-banner,
+.profile-card,
+.notif-btn,
+.logout-btn,
+.btn-approve,
+.btn-reject,
+.upload-alert-btn,
+a,
+button {
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+    will-change: transform, opacity;
+}
+
+/* ─── 3. PREMIUM TRANSITION CURVES ─── */
+
+/* Override all existing transitions with premium cubic-bezier curves */
+/* Interactive cards and containers */
+.role-card-item,
+.gateway-option,
+.feature-card,
+.stat-card,
+.pending-card,
+.cs-card,
+.role-item,
+.gateway-box {
+    transition: 
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.3s ease !important;
+}
+
+/* Buttons — snappier response */
+.primary-btn,
+.login-btn,
+.btn-approve,
+.btn-reject,
+.notif-btn,
+.logout-btn,
+.upload-alert-btn,
+.faculty-btn,
+.hod-btn {
+    transition: 
+        transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.3s ease,
+        color 0.25s ease !important;
+}
+
+/* Links and text elements — subtle */
+a,
+.back-link,
+.highlight-link,
+.faculty-link,
+.hod-link,
+.text-link {
+    transition: 
+        color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.25s ease !important;
+}
+
+/* Input focus transitions */
+input,
+textarea,
+select,
+.floating-input {
+    transition: 
+        border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.3s ease !important;
+}
+
+/* ─── 4. SMOOTH CUSTOM SCROLLBAR ─── */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    transition: background 0.3s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+/* Firefox scrollbar */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.08) transparent;
+}
+
+/* For light-themed pages */
+body[data-theme="light"] ::-webkit-scrollbar-thumb,
+.auth-form ::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.08);
+}
+
+body[data-theme="light"] ::-webkit-scrollbar-thumb:hover,
+.auth-form ::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.15);
+}
+
+/* ─── 5. PREMIUM BUTTON MICRO-INTERACTIONS ─── */
+
+/* Active press effect — makes buttons feel tactile */
+.primary-btn:active,
+.login-btn:active,
+.btn-approve:active,
+.btn-reject:active,
+.notif-btn:active,
+.logout-btn:active,
+.upload-alert-btn:active,
+.faculty-btn:active,
+.hod-btn:active {
+    transform: translateY(0px) scale(0.97) !important;
+    transition-duration: 0.1s !important;
+}
+
+/* Cards — subtle press feedback */
+.feature-card:active,
+.role-card-item:active,
+.gateway-option:active,
+.role-item:active {
+    transform: translateY(-2px) scale(0.985) !important;
+    transition-duration: 0.12s !important;
+}
+
+/* ─── 6. SMOOTH ENTRANCE ANIMATIONS ─── */
+
+/* Enhanced fade-up with spring physics */
+@keyframes smoothFadeUp {
+    0% { 
+        opacity: 0; 
+        transform: translateY(30px) scale(0.98);
+        filter: blur(4px);
+    }
+    60% {
+        filter: blur(0px);
+    }
+    100% { 
+        opacity: 1; 
+        transform: translateY(0) scale(1);
+        filter: blur(0px);
+    }
+}
+
+/* Smooth slide-in from sides */
+@keyframes smoothSlideInLeft {
+    0% { opacity: 0; transform: translateX(-30px); }
+    100% { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes smoothSlideInRight {
+    0% { opacity: 0; transform: translateX(30px); }
+    100% { opacity: 1; transform: translateX(0); }
+}
+
+/* Premium scale-in */
+@keyframes smoothScaleIn {
+    0% { opacity: 0; transform: scale(0.92); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+/* Apply enhanced animations to page containers */
+.role-main-card,
+.gateway-card-main,
+.auth-card,
+.main-login-card {
+    animation: smoothFadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}
+
+/* Staggered entrance for grid items */
+.role-grid > *,
+.gateway-grid > *,
+.features-grid > *,
+.stats-row > * {
+    opacity: 0;
+    animation: smoothFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.role-grid > *:nth-child(1),
+.gateway-grid > *:nth-child(1),
+.features-grid > *:nth-child(1),
+.stats-row > *:nth-child(1) { animation-delay: 0.1s; }
+
+.role-grid > *:nth-child(2),
+.gateway-grid > *:nth-child(2),
+.features-grid > *:nth-child(2),
+.stats-row > *:nth-child(2) { animation-delay: 0.18s; }
+
+.role-grid > *:nth-child(3),
+.gateway-grid > *:nth-child(3),
+.features-grid > *:nth-child(3),
+.stats-row > *:nth-child(3) { animation-delay: 0.26s; }
+
+.role-grid > *:nth-child(4),
+.gateway-grid > *:nth-child(4),
+.features-grid > *:nth-child(4),
+.stats-row > *:nth-child(4) { animation-delay: 0.34s; }
+
+.features-grid > *:nth-child(5) { animation-delay: 0.42s; }
+.features-grid > *:nth-child(6) { animation-delay: 0.48s; }
+.features-grid > *:nth-child(7) { animation-delay: 0.54s; }
+.features-grid > *:nth-child(8) { animation-delay: 0.58s; }
+.features-grid > *:nth-child(9) { animation-delay: 0.62s; }
+.features-grid > *:nth-child(10) { animation-delay: 0.66s; }
+.features-grid > *:nth-child(11) { animation-delay: 0.70s; }
+
+/* ─── 7. SMOOTH MODAL/OVERLAY TRANSITIONS ─── */
+.modal-overlay {
+    transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.modal-card,
+.hod-modal,
+.faculty-modal {
+    transition: 
+        transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.35s ease !important;
+}
+
+.notif-panel {
+    transition: right 0.5s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.notif-overlay {
+    transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* ─── 8. SMOOTH ICON TRANSITIONS ─── */
+.icon-wrapper,
+.option-icon,
+.hod-option-icon,
+.fc-icon,
+.gateway-icon,
+.role-icon-wrapper,
+.upload-alert-icon,
+i[class*="ph"] {
+    transition: 
+        transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+        color 0.3s ease,
+        background 0.3s ease,
+        box-shadow 0.35s ease,
+        filter 0.3s ease !important;
+}
+
+/* ─── 9. SMOOTH HOVER CARD GLOW ─── */
+.card-glow,
+.hover-glow,
+.hod-hover-glow {
+    transition: left 1s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* ─── 10. SMOOTH FOCUS STATES ─── */
+.floating-input:focus,
+input:focus,
+textarea:focus,
+select:focus {
+    transition: 
+        border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.focus-line,
+.focus-underline {
+    transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.floating-label {
+    transition: 
+        top 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        font-size 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        color 0.3s ease !important;
+}
+
+/* ─── 11. SMOOTH FLASH MESSAGES ─── */
+.flash-message,
+.flash {
+    animation: smoothSlideInLeft 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ─── 12. SMOOTH GRADIENT BACKGROUNDS ─── */
+.gradient-layer {
+    animation: gradientMove 20s ease-in-out infinite !important;
+    transition: background-position 2s ease !important;
+}
+
+/* ─── 13. SMOOTH BLOB ANIMATIONS ─── */
+.blob {
+    transition: transform 2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1) !important;
+    animation-duration: 25s !important;
+}
+
+/* ─── 14. SMOOTH PAGE TRANSITIONS ─── */
+body {
+    opacity: 0;
+    animation: pageEntrance 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
+}
+
+@keyframes pageEntrance {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+}
+
+/* ─── 15. SMOOTH NOTIFICATION ITEMS ─── */
+.np-item {
+    transition: 
+        background 0.25s ease,
+        opacity 0.3s ease,
+        transform 0.3s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.np-item:hover {
+    transform: translateX(4px);
+}
+
+/* ─── 16. SMOOTH STAT COUNTER FEEL ─── */
+.stat-value,
+.stat-box span {
+    transition: 
+        color 0.4s ease,
+        transform 0.3s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* ─── 17. SMOOTH TOPBAR ─── */
+.dash-topbar {
+    transition: 
+        background 0.4s ease,
+        box-shadow 0.4s ease,
+        border-color 0.3s ease !important;
+}
+
+/* Enhanced topbar on scroll */
+.dash-topbar.scrolled {
+    background: rgba(5, 5, 5, 0.85) !important;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+    border-bottom-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* ─── 18. SMOOTH SECTION REVEALS ─── */
+.smooth-reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: 
+        opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.smooth-reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ─── 19. PREMIUM HOVER EFFECTS ─── */
+
+/* Smooth color shift on hover for badges */
+.system-badge,
+.faculty-badge,
+.hod-badge,
+.visual-badge,
+.role-badge,
+.meta-chip,
+.fc-badge {
+    transition:
+        background 0.3s ease,
+        border-color 0.3s ease,
+        color 0.3s ease,
+        transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.3s ease !important;
+}
+
+/* ─── 20. SMOOTH ARROW TRANSITIONS ─── */
+.option-arrow,
+.hod-option-arrow {
+    transition: 
+        opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+/* ─── 21. REDUCED MOTION SAFETY ─── */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    html {
+        scroll-behavior: auto;
+    }
+
+    body {
+        opacity: 1;
+        animation: none;
+    }
+}
+
+/* ─── 22. SMOOTH SELECTION ─── */
+::selection {
+    background: rgba(59, 130, 246, 0.25);
+    color: inherit;
+}
+
+::-moz-selection {
+    background: rgba(59, 130, 246, 0.25);
+    color: inherit;
+}
+
+/* ─── 23. PRINT SAFETY ─── */
+@media print {
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
