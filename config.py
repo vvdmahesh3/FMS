@@ -8,27 +8,39 @@ class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
     WTF_CSRF_SECRET_KEY = os.environ.get("WTF_CSRF_SECRET_KEY") or secrets.token_hex(32)
 
-    # ---------------- DATABASE ----------------
-    # Production: reads DATABASE_URL from environment (PostgreSQL on Render/Railway/Heroku)
-    # Local dev:  falls back to SQLite
+    # ---------------- DATABASE (PostgreSQL) ----------------
+    # PRIMARY: PostgreSQL via DATABASE_URL (required for production)
+    # FALLBACK: SQLite only for quick local testing (not recommended)
     SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL",
         "sqlite:///" + os.path.join(BASE_DIR, "instance", "fms.db")
     )
-    # Heroku/Render use "postgres://" but SQLAlchemy needs "postgresql://"
+
+    # Heroku/Render use "postgres://" but SQLAlchemy 2.x requires "postgresql://"
     if SQLALCHEMY_DATABASE_URI and SQLALCHEMY_DATABASE_URI.startswith("postgres://"):
         SQLALCHEMY_DATABASE_URI = SQLALCHEMY_DATABASE_URI.replace("postgres://", "postgresql://", 1)
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
-    # ---------------- THREADING SAFETY ----------------
-    # Equivalent of sqlite3.connect("fms.db", check_same_thread=False)
-    # Fixes SQLite threading issues when using Waitress/gunicorn (multi-threaded)
-    SQLALCHEMY_ENGINE_OPTIONS = {
-        "connect_args": {"check_same_thread": False},
-        "pool_pre_ping": True,
-    } if SQLALCHEMY_DATABASE_URI and SQLALCHEMY_DATABASE_URI.startswith("sqlite") else {
-        "pool_pre_ping": True,
-    }
+    # ---------------- ENGINE OPTIONS ----------------
+    # PostgreSQL: production-grade connection pooling for Gunicorn workers
+    # SQLite fallback: needs check_same_thread=False for multi-threaded servers
+    @staticmethod
+    def _build_engine_options(uri):
+        if uri and uri.startswith("sqlite"):
+            return {
+                "connect_args": {"check_same_thread": False},
+                "pool_pre_ping": True,
+            }
+        # PostgreSQL production pool settings
+        return {
+            "pool_pre_ping": True,
+            "pool_size": 10,          # persistent connections per worker
+            "max_overflow": 20,       # extra connections under load
+            "pool_timeout": 30,       # seconds to wait for a connection
+            "pool_recycle": 1800,     # recycle connections every 30 min (avoids stale conns)
+        }
+
+    SQLALCHEMY_ENGINE_OPTIONS = _build_engine_options(SQLALCHEMY_DATABASE_URI)
 
     # ---------------- UPLOAD SAFETY ----------------
     MAX_CONTENT_LENGTH = 5 * 1024 * 1024  # 5 MB
