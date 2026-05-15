@@ -9,14 +9,21 @@ def _build_engine_options(uri):
             "connect_args": {"check_same_thread": False},
             "pool_pre_ping": True,
         }
+    
     # PostgreSQL production pool settings
-    return {
+    options = {
         "pool_pre_ping": True,
         "pool_size": 10,          # persistent connections per worker
         "max_overflow": 20,       # extra connections under load
         "pool_timeout": 30,       # seconds to wait for a connection
         "pool_recycle": 1800,     # recycle connections every 30 min (avoids stale conns)
     }
+    
+    # Render Postgres requires SSL
+    if uri and "render.com" in uri:
+        options["connect_args"] = {"sslmode": "require"}
+        
+    return options
 
 class Config:
     # ---------------- SECURITY ----------------
