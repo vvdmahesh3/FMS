@@ -19,10 +19,6 @@ def _build_engine_options(uri):
         "pool_recycle": 1800,     # recycle connections every 30 min (avoids stale conns)
     }
     
-    # Render Postgres requires SSL
-    if uri and "render.com" in uri:
-        options["connect_args"] = {"sslmode": "require"}
-        
     return options
 
 class Config:
@@ -44,6 +40,13 @@ class Config:
     # Heroku/Render use "postgres://" but SQLAlchemy 2.x requires "postgresql://"
     if SQLALCHEMY_DATABASE_URI and SQLALCHEMY_DATABASE_URI.startswith("postgres://"):
         SQLALCHEMY_DATABASE_URI = SQLALCHEMY_DATABASE_URI.replace("postgres://", "postgresql://", 1)
+
+    # Force SSL for Render PostgreSQL databases
+    if SQLALCHEMY_DATABASE_URI and "render.com" in SQLALCHEMY_DATABASE_URI and "sslmode" not in SQLALCHEMY_DATABASE_URI:
+        if "?" in SQLALCHEMY_DATABASE_URI:
+            SQLALCHEMY_DATABASE_URI += "&sslmode=require"
+        else:
+            SQLALCHEMY_DATABASE_URI += "?sslmode=require"
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
